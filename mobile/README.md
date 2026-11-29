@@ -63,7 +63,7 @@ npm.cmd run android
   ön yedek.
 - **Ayarlar:** plan bilgisi, depolama kullanımı, önbellek temizliği.
 - **Hesap ve abonelik:** giriş/kayıt, sunucudan yetki doğrulama, 7 günlük
-  çevrimdışı yetki önbelleği, çıkış.
+  çevrimdışı yetki önbelleği, açılışta arka plan tazeleme, çıkış.
 
 ## Hesap ve abonelik
 

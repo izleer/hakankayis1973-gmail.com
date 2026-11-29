@@ -8,6 +8,7 @@ import 'react-native-reanimated';
 
 import { getDatabase } from '@/src/db';
 import { ensureAppDirectories } from '@/src/lib/paths';
+import { refreshEntitlement } from '@/src/services/entitlement';
 import { theme } from '@/src/theme';
 
 export { ErrorBoundary } from 'expo-router';
@@ -28,6 +29,9 @@ export default function RootLayout() {
       try {
         await ensureAppDirectories();
         await getDatabase();
+        // Abonelik yetkisi arka planda tazelenir; çevrimdışıysa önbellek
+        // kullanılmaya devam eder ve açılış gecikmez.
+        void refreshEntitlement().catch(() => undefined);
       } catch (caught) {
         if (mounted) {
           setError(caught instanceof Error ? caught.message : 'Yerel arşiv açılamadı.');

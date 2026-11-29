@@ -651,6 +651,8 @@ Bu adımlar mağaza kimlik bilgileri olmadan doğrulanamaz.
 Davranış:
 
 - Giriş yapılmadan da uygulama tam çalışır; plan `Ücretsiz` görünür.
+- Uygulama açılışında yetki arka planda tazelenir; çevrimdışıysa önbellek
+  kullanılır ve açılış gecikmez.
 - Giriş sonrası `/v1/billing/status` çağrılır ve sonuç cihaza yazılır.
 - Son doğrulamadan itibaren `offlineGraceDays` (7 gün) boyunca internet olmadan
   plan geçerli sayılır; `offline_grace` durumu kullanıcıya bildirilir.
