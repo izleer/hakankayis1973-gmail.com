@@ -1,7 +1,7 @@
 # İzleer Mobil — Yerel Öncelikli Mimari ve Aktarım Merkezi
 
-> **Sürüm:** 0.1.0 · **Durum:** Aşama 1 + 2 tamamlandı, Aşama 3 planlandı
-> **Son güncelleme:** 27 Kasım 2026
+> **Sürüm:** 0.1.0 · **Durum:** Aşama 1 + 2 tamamlandı; Aşama 3 sunucu ve hesap/önbellek hazır, mağaza SDK'sı bekliyor
+> **Son güncelleme:** 28 Kasım 2026
 >
 > **Kaynak notu:** Bu belge, `izleer mobil merkezli tasarım.pdf` analizinin uygulanabilir
 > teknik şartnamesidir. PDF'teki tablo ve şema sayfaları (özellikle s. 194–233, 258–269,
@@ -239,7 +239,7 @@ Durumlar: `PENDING`, `PREPARING`, `PROCESSING`, `READY`, `SHARED`, `FAILED`,
 
 İndeks: `(job_id)`.
 
-### 4.8. `subscription_cache` (Aşama 3 için hazır)
+### 4.8. `subscription_cache` (kullanımda)
 
 | Alan | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -252,7 +252,9 @@ Durumlar: `PENDING`, `PREPARING`, `PROCESSING`, `READY`, `SHARED`, `FAILED`,
 | `verified_at` | TEXT | NULL | Son sunucu doğrulaması |
 | `offline_grace_days` | INTEGER | NOT NULL, default 7 | Çevrimdışı tolerans |
 
-Bu tablo **cihaza özgüdür** ve yedeğe/geri yüklemeye dahil edilmez.
+Okuma/yazma `mobile/src/services/entitlement.ts`, değerlendirme
+`mobile/src/lib/entitlement.ts` içindedir. Bu tablo **cihaza özgüdür** ve
+yedeğe/geri yüklemeye dahil edilmez.
 
 ### 4.9. Geri yüklemede birleştirilen tablolar
 
@@ -625,8 +627,32 @@ build, mağaza ürünlerinin oluşturulması ve gerçek cihazda satın alma test
 Bu adımlar mağaza kimlik bilgileri olmadan doğrulanamaz.
 
 > Adlandırma notu: API planı `plus` olarak döner; mobil `subscription_cache`
-> tablosu `premium_plus` adını kullanır. İstemci bağlanırken bu iki ad
-> eşlenmelidir.
+> tablosu `premium_plus` adını kullanır. Eşleme `mobile/src/lib/entitlement.ts`
+> içindeki `mapApiPlan` ile yapılır.
+
+### 7.9. Mobil hesap ve yetki önbelleği (tamamlandı)
+
+| Bileşen | Yol | Not |
+|---|---|---|
+| API istemcisi | `mobile/src/services/api.ts` | Oturum, `/v1/auth/*`, `/v1/billing/*`; 15 sn zaman aşımı |
+| Yetki önbelleği | `mobile/src/services/entitlement.ts` | `subscription_cache` okuma/yazma, sunucu yenileme |
+| Saf kurallar | `mobile/src/lib/entitlement.ts` | Plan eşleme, 7 günlük tolerans, durum etiketleri |
+| Ekran | `mobile/app/account.tsx` | Giriş/kayıt, plan durumu, doğrula, çıkış |
+| Ayarlar | `mobile/app/(tabs)/settings.tsx` | Etkin plan kartı ve hesap bağlantısı |
+| Ortam | `mobile/.env.example` | `EXPO_PUBLIC_API_URL` |
+| Testler | `mobile/src/lib/__tests__/entitlement.test.ts` | Plan eşleme ve tolerans sınırları (19 test) |
+
+Davranış:
+
+- Giriş yapılmadan da uygulama tam çalışır; plan `Ücretsiz` görünür.
+- Giriş sonrası `/v1/billing/status` çağrılır ve sonuç cihaza yazılır.
+- Son doğrulamadan itibaren `offlineGraceDays` (7 gün) boyunca internet olmadan
+  plan geçerli sayılır; `offline_grace` durumu kullanıcıya bildirilir.
+- Tolerans dolunca plan ücretsize döner; **hiçbir veri silinmez** ve dışa
+  aktarma açık kalır.
+- Sunucu `401` dönerse yerel oturum ve yetki temizlenir, arşiv korunur.
+- Oturum jetonu şimdilik yerel SQLite `meta` tablosunda tutulur; üretimde
+  `expo-secure-store` önerilir.
 
 ---
 
@@ -651,11 +677,11 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 | FR-12 | SHA-256 bütünlük doğrulaması | P1 | ✅ |
 | FR-13 | Dışa aktarma/yedeklemenin ücretsiz olması | P1 | ✅ |
 | FR-14 | Depolama kullanımı ve önbellek temizliği | P1 | ✅ |
-| FR-15 | Hesap oluşturma/giriş (Supabase Auth) | P2 | ⏳ |
+| FR-15 | Hesap oluşturma/giriş (Supabase Auth) | P2 | 🟡 E-posta/şifre istemcisi ✅, Supabase Auth ⏳ |
 | FR-16 | Google Play Billing + sunucu doğrulama | P2 | 🟡 Sunucu ✅, istemci ⏳ |
 | FR-17 | Apple StoreKit + sunucu doğrulama | P2 | 🟡 Sunucu ✅, istemci ⏳ |
 | FR-18 | Satın alımları geri yükleme | P2 | 🟡 Sunucu ✅, istemci ⏳ |
-| FR-19 | 7 günlük çevrimdışı yetki önbelleği | P2 | 🟡 Sunucu alanı ✅, istemci ⏳ |
+| FR-19 | 7 günlük çevrimdışı yetki önbelleği | P2 | ✅ |
 | FR-20 | Premium özellik kapıları | P2 | ⏳ |
 | FR-21 | Mağaza abonelik yönetimi bağlantısı | P2 | ⏳ |
 | FR-22 | Web'de arşiv içe aktarma | P2 | ⏳ |
@@ -714,7 +740,16 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 9. Aynı arşivi ikinci kez yükle; çift kayıt oluşmadığını doğrula.
 10. Geri yükleme öncesi güvenlik yedeğinin oluştuğunu doğrula.
 
-### 10.3. Ödeme (Aşama 3, gerçek mağaza derlemesi)
+### 10.3. Hesap ve yetki önbelleği (manuel, mağaza gerekmez)
+
+1. Hesap ekranından giriş yap; `/v1/billing/status` yanıtının planı önbelleğe yazılır.
+2. Sunucuda planı değiştir; ekranda "Aboneliği sunucudan doğrula" ile yeni plan gelir.
+3. Uçak moduna geç; uygulamayı yeniden aç; son plan görünmeye devam eder.
+4. Cihaz saatini 8 gün ileri al; plan ücretsize döner, arşiv ve dışa aktarma açık kalır.
+5. Çıkış yap; plan ücretsiz görünür, arşiv korunur.
+6. Sunucu jetonu geçersizken (401) oturum kapanır ve hata mesajı görünür.
+
+### 10.4. Ödeme (Aşama 3, gerçek mağaza derlemesi)
 
 1. Free kullanıcı Premium satın alır.
 2. Ödeme beklemede kalır; Premium açılmaz.
@@ -730,7 +765,7 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 > Bu testler Expo Go'da yapılamaz. Google Play/App Store satın almayı destekleyen
 > development build ve mağaza test hesapları gerekir.
 
-### 10.4. Cihaz kontrol listesi
+### 10.5. Cihaz kontrol listesi
 
 - [ ] Uçak modunda varlık/kayıt/fotoğraf/rapor çalışıyor.
 - [ ] Uygulama yeniden başlatıldığında veriler kalıcı.
@@ -748,13 +783,14 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 |---|---|---|
 | **1 — Yerel veri altyapısı** | SQLite, medya, migration, yerel rapor, veri erişimi | ✅ Tamam |
 | **2 — Bilgisayara aktarım** | PDF/CSV/XLSX, fotoğraf ZIP, `.izleer`, geri yükleme, ilerleme, SHA-256 | ✅ Tamam |
-| **3 — Ödeme ve yetkilendirme** | Google Play Billing, StoreKit, Fastify doğrulama, abonelik tabloları, geri yükleme | 🟡 Sunucu ✅ · mobil mağaza SDK'sı ⏳ |
+| **3 — Ödeme ve yetkilendirme** | Google Play Billing, StoreKit, Fastify doğrulama, abonelik tabloları, geri yükleme | 🟡 Sunucu ✅ · hesap/önbellek ✅ · mağaza SDK'sı ⏳ |
 | **4 — Web entegrasyonu** | Arşiv içe aktarma, web raporları, gelişmiş karşılaştırma | ⏳ Planlı |
 | **5 — İleri özellikler** | QR/Wi-Fi, otomatik bulut yedeği, isteğe bağlı senkronizasyon, çoklu cihaz | ⏳ Planlı |
 
 **İlk sürüm kapsamı (bu teslim):** Aşama 1 + 2. Aşama 3 için sunucu tarafı
 tamamlandı: veritabanı tabloları, Google/Apple doğrulama kütüphanesi, uçlar,
-webhook'lar ve testler. Mobil uygulamada mağaza SDK'sı ve satın alma ekranı
+webhook'lar ve testler. Mobil tarafta hesap girişi, sunucudan yetki doğrulama ve
+7 günlük çevrimdışı önbellek de tamamlandı. Mağaza SDK'sı ve satın alma ekranı
 henüz yoktur; bu nedenle uygulama hiçbir ücret almaz ve Premium kilidi uygulamaz.
 
 ---
@@ -802,12 +838,14 @@ npm.cmd run android
 ### Teslim doğrulaması
 
 - [x] `tsc --noEmit` temiz.
-- [x] Vitest birim testleri geçiyor.
+- [x] Vitest birim testleri geçiyor (70 test).
 - [x] Android için `expo export` paketi üretiliyor.
 - [x] API `tsc --noEmit`, Vitest (94 test) ve `npm run build` temiz.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
-- [x] Eksik rota yok (`/settings`, `/transfer/jobs` dahil).
+- [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
+      önbelleği eklendi; plan eşleme ve tolerans sınırları test edildi.
+- [x] Eksik rota yok (`/settings`, `/account`, `/transfer/jobs` dahil).
 - [x] Yedek manifesti, SHA-256 ve geri yükleme birleştirme kuralları uygulanmış.
 - [x] Dışa aktarma ve yedekleme ücretsiz; abonelik kapısı yok.
 
@@ -815,10 +853,12 @@ npm.cmd run android
 
 ## 14. Sonraki adımlar
 
-1. **Aşama 3:** Fastify'a billing modülü, Supabase Auth, mağaza ürünleri ve
-   gerçek cihazda satın alma testleri.
+1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
+   mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
+   testleri. Ardından Premium özellik kapıları.
 2. **Aşama 4:** Web'de `.izleer` içe aktarma ve rapor görüntüleme.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
-4. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri
+4. Oturum jetonunu `expo-secure-store`'a taşı; Supabase Auth değerlendirmesi.
+5. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri
    gözden geçir.

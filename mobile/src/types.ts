@@ -184,3 +184,76 @@ export interface RestoreResult {
   preRestoreBackup: string | null;
   mode: 'merge';
 }
+
+// --- Hesap ve abonelik (Aşama 3) -------------------------------------------
+
+/**
+ * Uygulama içi plan adı. API `plus` der; yerel önbellek `premium_plus` kullanır.
+ * Eşleme `mapApiPlan` ile yapılır.
+ */
+export type AppPlan = 'free' | 'premium' | 'premium_plus';
+
+export type EntitlementStatus = 'none' | 'active' | 'grace' | 'expired' | 'refunded';
+
+export type EntitlementStore = 'google' | 'apple';
+
+/** Sunucudan alınan ve cihazda önbelleklenen yetki kaydı. */
+export interface EntitlementRecord {
+  plan: AppPlan;
+  status: EntitlementStatus;
+  store: EntitlementStore | null;
+  productId: string | null;
+  expiresAt: string | null;
+  verifiedAt: string | null;
+  offlineGraceDays: number;
+}
+
+/**
+ * Çevrimdışı tolerans uygulandıktan sonraki gerçek durum.
+ * `paid` yanlış olsa bile arşiv, rapor ve dışa aktarma açık kalır.
+ */
+export type EntitlementState = 'free' | 'verified' | 'offline_grace' | 'expired' | 'refunded';
+
+export interface EffectiveEntitlement extends EntitlementRecord {
+  state: EntitlementState;
+  paid: boolean;
+  /** Son doğrulamadan bu yana geçen gün; hiç doğrulanmadıysa null. */
+  cacheAgeDays: number | null;
+  /** Çevrimdışı toleransın bitmesine kalan gün; hesaplanamıyorsa null. */
+  graceDaysLeft: number | null;
+}
+
+export interface ApiSessionUser {
+  id: string;
+  email: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: 'user' | 'moderator' | 'admin';
+  onboardedAt: string | null;
+  plan: 'free' | 'premium' | 'plus';
+}
+
+export interface ApiSession {
+  token: string;
+  expiresAt: string;
+  user: ApiSessionUser;
+}
+
+export interface BillingProduct {
+  store: EntitlementStore;
+  productId: string;
+  plan: 'premium' | 'plus';
+  label: string;
+  period: 'yearly';
+}
+
+export interface BillingStatus {
+  plan: 'free' | 'premium' | 'plus';
+  status: EntitlementStatus;
+  expiresAt: string | null;
+  verifiedAt: string | null;
+  offlineGraceDays: number;
+  store: EntitlementStore | null;
+  productId: string | null;
+}

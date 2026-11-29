@@ -13,7 +13,7 @@ Bu uygulama mevcut web ve Kotlin/Android ürünlerinden **ayrıdır**. Mobil ana
 |---|---|---|
 | 1 | SQLite, medya, migration, yerel raporlar | ✅ |
 | 2 | PDF/CSV/XLSX, fotoğraf ZIP, `.izleer` yedek, geri yükleme | ✅ |
-| 3 | Google Play / App Store abonelik ve sunucu doğrulaması | 🟡 Sunucu hazır, mağaza SDK'sı ⏳ |
+| 3 | Google Play / App Store abonelik ve sunucu doğrulaması | 🟡 Sunucu + hesap/önbellek hazır, mağaza SDK'sı ⏳ |
 | 4 | Web arşiv içe aktarma ve raporları | ⏳ |
 | 5 | QR/Wi-Fi, AES yedek, otomatik bulut | ⏳ |
 
@@ -62,6 +62,32 @@ npm.cmd run android
 - **Geri yükleme:** önizleme, bütünlük doğrulaması, UUID ile birleştirme,
   ön yedek.
 - **Ayarlar:** plan bilgisi, depolama kullanımı, önbellek temizliği.
+- **Hesap ve abonelik:** giriş/kayıt, sunucudan yetki doğrulama, 7 günlük
+  çevrimdışı yetki önbelleği, çıkış.
+
+## Hesap ve abonelik
+
+Hesap yalnızca aboneliği doğrulamak için kullanılır; arşiv içeriği sunucuya
+gönderilmez. API adresi derleme zamanında `EXPO_PUBLIC_API_URL` ile verilir
+(örnek: [`.env.example`](.env.example)). Boşsa üretim adresi kullanılır.
+
+| Dosya | Görev |
+|---|---|
+| `src/services/api.ts` | Fastify istemcisi, oturum saklama, billing uçları |
+| `src/services/entitlement.ts` | `subscription_cache` okuma/yazma, sunucu yenileme |
+| `src/lib/entitlement.ts` | Saf plan eşleme ve çevrimdışı tolerans kuralları |
+| `app/account.tsx` | Giriş/kayıt, plan durumu, doğrulama ve çıkış ekranı |
+
+Kurallar:
+
+- Ücretli özellik yalnızca sunucunun doğruladığı abonelikle açılır.
+- Son doğrulamadan sonra `offlineGraceDays` (varsayılan 7 gün) boyunca internet
+  olmadan da plan geçerli sayılır.
+- Tolerans dolunca plan ücretsize döner; **hiçbir veri silinmez** ve dışa
+  aktarma açık kalır.
+- API planı `plus`, yerel önbellekte `premium_plus` olarak saklanır.
+- Oturum jetonu şimdilik yerel SQLite `meta` tablosunda tutulur. Cihaz paylaşımlı
+  kullanılıyorsa `expo-secure-store`'a taşınması önerilir.
 
 ## Veri ve dosya düzeni
 
@@ -92,7 +118,8 @@ ve geri yüklenmez.
 - **Kamera:** fotoğraf çekmek için.
 - **Dosya seçici:** `.izleer` yedeği açmak için.
 
-Uygulama bu sürümde ağ üzerinden veri göndermez; reklam veya analitik yoktur.
+Uygulama arşiv verisini ağ üzerinden göndermez; reklam veya analitik yoktur.
+Hesaba giriş yapılırsa yalnızca oturum ve abonelik doğrulama bilgisi gönderilir.
 
 ## Bilinen sınırlar
 
@@ -100,8 +127,12 @@ Uygulama bu sürümde ağ üzerinden veri göndermez; reklam veya analitik yoktu
 - QR/Wi-Fi aktarımı yok; paylaşım işletim sistemi ekranıyla yapılır.
 - "Paylaşıldı" durumu hedefe kaydı kanıtlamaz.
 - Mağaza satın alımı bu sürümde yok; Premium ekranı yalnızca bilgilendirir.
-  Sunucu tarafı doğrulama altyapısı (`api/src/lib/billing.ts`, migration 019)
-  hazırdır ancak uygulama mağazaya bağlı değildir.
+  Sunucu tarafı doğrulama altyapısı (`api/src/lib/billing.ts`, migration 019),
+  mobil hesap/oturum istemcisi ve çevrimdışı yetki önbelleği hazırdır; ancak
+  uygulama mağazaya bağlı değildir ve hiçbir ücret almaz.
+- Satın alımları geri yükleme akışı mağaza SDK'sı olmadan uçtan uca test
+  edilemez; API hazırdır.
+- Oturum jetonu `expo-secure-store` yerine yerel SQLite'ta tutulur.
 - PDF raporuna en fazla 28 fotoğraf eklenir.
 - Gerçek cihaz/emülatör olmadan arayüz çalışma zamanı doğrulanamaz.
 

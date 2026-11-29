@@ -95,7 +95,7 @@ npm run dev                    # http://localhost:3000
 
 ### 5. Mobil (yerel öncelikli)
 
-`mobile/` ayrı bir Expo uygulamasıdır; cihazdaki SQLite tek doğruluk kaynağıdır. Varlık, kayıt, ölçüm, hatırlatma, fotoğraf ve raporlar internet olmadan çalışır. PDF/CSV/XLSX raporları, klasörlü fotoğraf ZIP'i ve `.izleer` tam yedeği cihazda üretilir.
+`mobile/` ayrı bir Expo uygulamasıdır; cihazdaki SQLite tek doğruluk kaynağıdır. Varlık, kayıt, ölçüm, hatırlatma, fotoğraf ve raporlar internet olmadan çalışır. PDF/CSV/XLSX raporları, klasörlü fotoğraf ZIP'i ve `.izleer` tam yedeği cihazda üretilir. Hesap girişi ve abonelik doğrulaması isteğe bağlıdır; arşiv verisi sunucuya gönderilmez ve son doğrulanan yetki 7 gün çevrimdışı geçerlidir.
 
 ```powershell
 cd mobile
