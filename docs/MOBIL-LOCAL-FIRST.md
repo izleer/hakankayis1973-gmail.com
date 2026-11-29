@@ -612,9 +612,13 @@ göre sınırlı erişim verilebilir; veri erişimi her durumda açıktır.
 
 Taze kurulum notu: `010b_asset_type_parent_seed.sql`, `011_bonsai_type.sql` için
 gerekli üst türleri önceden ekler. Böylece `db:migrate` seed'den önce de hatasız
-çalışır; mevcut veritabanlarında etkisizdir. `019_billing.sql` taze bir PostgreSQL
-kümesinde uygulanmış; satın alma, idempotent tekrar, hesap sahipliği (409),
-süre dolumu ve olay tekrarının engellenmesi gerçek veritabanında doğrulanmıştır.
+çalışır; mevcut veritabanlarında etkisizdir. Tam taze kurulum (`db:migrate` →
+`db:seed`) boş bir PostgreSQL kümesinde uçtan uca doğrulanmıştır: 25 varlık türü,
+`canli-bitki-bonsai` doğru üst türle (3 alan), üst türde 6 alan, 100 çeviri,
+4 demo kullanıcı ve 12 demo varlık oluşur; seed ikinci kez çalıştırıldığında
+sayılar değişmez (idempotent). `019_billing.sql` aynı kümede uygulanmış; satın
+alma, idempotent tekrar, hesap sahipliği (409), süre dolumu ve olay tekrarının
+engellenmesi gerçek veritabanında doğrulanmıştır.
 
 Güvenlik notları:
 
@@ -853,8 +857,10 @@ npm.cmd run android
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
       önbelleği eklendi; plan eşleme ve tolerans sınırları test edildi.
-- [x] Taze PostgreSQL kümesinde tüm migration'lar uygulandı (`010b` dahil);
-      `019` şeması ve billing akışı gerçek veritabanında doğrulandı.
+- [x] Taze PostgreSQL kümesinde tam kurulum (`db:migrate` → `db:seed`)
+      doğrulandı (`010b` dahil): 25 tür, doğru bonsai üst türü, 100 çeviri,
+      4 kullanıcı, 12 varlık; seed idempotent. `019` şeması ve billing akışı
+      gerçek veritabanında doğrulandı.
 - [x] Eksik rota yok (`/settings`, `/account`, `/transfer/jobs` dahil).
 - [x] Yedek manifesti, SHA-256 ve geri yükleme birleştirme kuralları uygulanmış.
 - [x] Dışa aktarma ve yedekleme ücretsiz; abonelik kapısı yok.
