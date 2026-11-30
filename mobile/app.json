@@ -46,7 +46,8 @@
           "photosPermission": "izleer, varlık fotoğraflarını arşivine eklemek için galerine erişir.",
           "cameraPermission": "izleer, varlık fotoğrafı çekmek için kamerayı kullanır."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

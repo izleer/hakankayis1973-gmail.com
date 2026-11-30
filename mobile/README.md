@@ -86,8 +86,10 @@ Kurallar:
 - Tolerans dolunca plan ücretsize döner; **hiçbir veri silinmez** ve dışa
   aktarma açık kalır.
 - API planı `plus`, yerel önbellekte `premium_plus` olarak saklanır.
-- Oturum jetonu şimdilik yerel SQLite `meta` tablosunda tutulur. Cihaz paylaşımlı
-  kullanılıyorsa `expo-secure-store`'a taşınması önerilir.
+- Oturum jetonu iOS/Android'de işletim sisteminin güvenli deposunda (Keychain /
+  Keystore, `expo-secure-store`) tutulur. Web'de SecureStore bulunmadığı için
+  SQLite `meta` tablosuna geri düşülür; eski sürümden kalan kayıt ilk okumada
+  güvenli depoya taşınır.
 
 ## Veri ve dosya düzeni
 
@@ -132,7 +134,6 @@ Hesaba giriş yapılırsa yalnızca oturum ve abonelik doğrulama bilgisi gönde
   uygulama mağazaya bağlı değildir ve hiçbir ücret almaz.
 - Satın alımları geri yükleme akışı mağaza SDK'sı olmadan uçtan uca test
   edilemez; API hazırdır.
-- Oturum jetonu `expo-secure-store` yerine yerel SQLite'ta tutulur.
 - PDF raporuna en fazla 28 fotoğraf eklenir.
 - Gerçek cihaz/emülatör olmadan arayüz çalışma zamanı doğrulanamaz.
 

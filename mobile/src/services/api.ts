@@ -1,4 +1,4 @@
-import { getMeta, setMeta } from '../db/repo';
+import { deleteSessionRaw, readSessionRaw, writeSessionRaw } from '../lib/session-store';
 import type {
   ApiSession,
   BillingProduct,
@@ -16,7 +16,6 @@ import type {
  */
 
 export const DEFAULT_API_URL = 'https://izleer-api.onrender.com';
-const SESSION_META_KEY = 'api.session';
 const REQUEST_TIMEOUT_MS = 15_000;
 
 export class ApiRequestError extends Error {
@@ -96,7 +95,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 // ---------------------------------------------------------------------------
 
 export async function getStoredSession(): Promise<ApiSession | null> {
-  const raw = await getMeta(SESSION_META_KEY);
+  const raw = await readSessionRaw();
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<ApiSession>;
@@ -109,11 +108,11 @@ export async function getStoredSession(): Promise<ApiSession | null> {
 }
 
 export async function storeSession(session: ApiSession): Promise<void> {
-  await setMeta(SESSION_META_KEY, JSON.stringify(session));
+  await writeSessionRaw(JSON.stringify(session));
 }
 
 export async function clearStoredSession(): Promise<void> {
-  await setMeta(SESSION_META_KEY, '');
+  await deleteSessionRaw();
 }
 
 export async function login(identifier: string, password: string): Promise<ApiSession> {

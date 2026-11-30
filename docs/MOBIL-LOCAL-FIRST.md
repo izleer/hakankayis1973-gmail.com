@@ -645,6 +645,7 @@ Bu adımlar mağaza kimlik bilgileri olmadan doğrulanamaz.
 | Bileşen | Yol | Not |
 |---|---|---|
 | API istemcisi | `mobile/src/services/api.ts` | Oturum, `/v1/auth/*`, `/v1/billing/*`; 15 sn zaman aşımı |
+| Oturum deposu | `mobile/src/lib/session-store.ts` | `expo-secure-store` (Keychain/Keystore); web'de SQLite geri dönüşü |
 | Yetki önbelleği | `mobile/src/services/entitlement.ts` | `subscription_cache` okuma/yazma, sunucu yenileme |
 | Saf kurallar | `mobile/src/lib/entitlement.ts` | Plan eşleme, 7 günlük tolerans, durum etiketleri |
 | Ekran | `mobile/app/account.tsx` | Giriş/kayıt, plan durumu, doğrula, çıkış |
@@ -663,8 +664,10 @@ Davranış:
 - Tolerans dolunca plan ücretsize döner; **hiçbir veri silinmez** ve dışa
   aktarma açık kalır.
 - Sunucu `401` dönerse yerel oturum ve yetki temizlenir, arşiv korunur.
-- Oturum jetonu şimdilik yerel SQLite `meta` tablosunda tutulur; üretimde
-  `expo-secure-store` önerilir.
+- Oturum jetonu iOS/Android'de `expo-secure-store` (Keychain/Keystore) ile
+  saklanır; web'de SecureStore olmadığı için SQLite `meta` tablosuna geri
+  düşülür. Eski sürümden kalan düz metin kayıt ilk okumada güvenli depoya
+  taşınır.
 
 ---
 
@@ -857,6 +860,8 @@ npm.cmd run android
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
       önbelleği eklendi; plan eşleme ve tolerans sınırları test edildi.
+- [x] Oturum jetonu iOS/Android'de `expo-secure-store` ile saklanıyor; web'de
+      SQLite geri dönüşü ve eski kaydın taşınması korunuyor.
 - [x] Taze PostgreSQL kümesinde tam kurulum (`db:migrate` → `db:seed`)
       doğrulandı (`010b` dahil): 25 tür, doğru bonsai üst türü, 100 çeviri,
       4 kullanıcı, 12 varlık; seed idempotent. `019` şeması ve billing akışı
@@ -875,6 +880,7 @@ npm.cmd run android
 2. **Aşama 4:** Web'de `.izleer` içe aktarma ve rapor görüntüleme.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
-4. Oturum jetonunu `expo-secure-store`'a taşı; Supabase Auth değerlendirmesi.
+4. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı
+   (`expo-secure-store`), web için SQLite geri dönüşü korunuyor.
 5. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri
    gözden geçir.
