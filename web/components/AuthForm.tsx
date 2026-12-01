@@ -171,6 +171,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {isRegister ? t('Giriş yap') : t('Hesap oluştur')}
         </Link>
       </p>
+
+      <p className="auth-switch">
+        <Link href="/ice-aktar">{t('Yedeğimi görüntüle')}</Link>
+      </p>
     </>
   );
 }

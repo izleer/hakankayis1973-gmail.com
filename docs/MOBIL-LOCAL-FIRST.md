@@ -359,6 +359,7 @@ izleer-yedek-20261127-1430.izleer   (ZIP)
 │   └── ...
 └── metadata/
     ├── kategoriler.json
+    ├── arsiv.json
     └── export_info.json
 ```
 
@@ -385,6 +386,9 @@ izleer-yedek-20261127-1430.izleer   (ZIP)
 | `device.databaseSchema` | number | SQLite şema sürümü |
 
 `metadata/kategoriler.json`: varlık türü ağacının taşınabilir kopyası.
+`metadata/arsiv.json`: `database.sqlite` ile aynı anlık görüntüden üretilen,
+camelCase alanlı JSON kopyası (`izleer-archive`, sürüm 1). Web görüntüleyici
+SQLite çalıştırmadan bu dosyayı okur; geri yükleme bu dosyayı kullanmaz.
 `metadata/export_info.json`: arşiv kimliği, seçenekler ve insan okunur açıklama.
 
 ### 6.3. Tutarlı anlık görüntü
@@ -424,6 +428,26 @@ Yedek, SQLite dosyasını doğrudan kopyalamaz. `PRAGMA wal_checkpoint` sonrası
 - Ham ödeme bilgisi veya kredi kartı verisi hiçbir zaman saklanmaz.
 - **Parola koruması bu sürümde yoktur.** JSZip şifreleme desteklemediği için
   arayüz bunu dürüstçe belirtir; AES parola koruması Aşama 5'tedir.
+
+### 6.6. Web `.izleer` görüntüleyici (Aşama 4)
+
+Web uygulamasında `/ice-aktar` sayfası yedeği **hesap açmadan** ve dosyayı
+**sunucuya yüklemeden** açar. Dosya tarayıcıda `jszip` ile çözülür; veri
+`metadata/arsiv.json` dosyasından okunur, fotoğraflar ZIP içinden blob URL
+olarak üretilir. Sayfa kapanınca URL'ler serbest bırakılır.
+
+| Bileşen | Yol | Not |
+|---|---|---|
+| Sayfa | `web/app/ice-aktar/page.tsx` | Herkese açık, `(app)` kabuğu dışında |
+| Arayüz | `web/components/ArchiveImporter.tsx` | Dosya seçimi, özet, varlık listesi, fotoğraf ve zaman çizelgesi |
+| Doğrulama | `web/lib/izleer-import.ts` | Manifest/JSON şema doğrulaması, yol güvenliği, filtreler |
+| Bağlantı | `web/components/AuthForm.tsx` | Giriş/kayıt ekranından “Yedeğimi görüntüle” |
+
+Sınırlar: yalnızca salt okunur görüntüleme ve yazdırma vardır; düzenleme,
+geri yükleme ve rapor dışa aktarma mobil uygulamada yapılır. Görüntüleyici
+`metadata/arsiv.json` içeren yedekleri okur; bu dosyayı içermeyen eski
+yedekler için güncel uygulamayla yeni yedek alınması istenir. Sayfa metinleri
+şimdilik yalnızca Türkçedir.
 
 ---
 
@@ -799,14 +823,16 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 | **1 — Yerel veri altyapısı** | SQLite, medya, migration, yerel rapor, veri erişimi | ✅ Tamam |
 | **2 — Bilgisayara aktarım** | PDF/CSV/XLSX, fotoğraf ZIP, `.izleer`, geri yükleme, ilerleme, SHA-256 | ✅ Tamam |
 | **3 — Ödeme ve yetkilendirme** | Google Play Billing, StoreKit, Fastify doğrulama, abonelik tabloları, geri yükleme | 🟡 Sunucu ✅ · hesap/önbellek ✅ · mağaza SDK'sı ⏳ |
-| **4 — Web entegrasyonu** | Arşiv içe aktarma, web raporları, gelişmiş karşılaştırma | ⏳ Planlı |
+| **4 — Web entegrasyonu** | Arşiv içe aktarma, web raporları, gelişmiş karşılaştırma | 🟡 Salt okunur `.izleer` görüntüleyici ✅ · düzenleme/rapor dışa aktarma ⏳ |
 | **5 — İleri özellikler** | QR/Wi-Fi, otomatik bulut yedeği, isteğe bağlı senkronizasyon, çoklu cihaz | ⏳ Planlı |
 
 **İlk sürüm kapsamı (bu teslim):** Aşama 1 + 2. Aşama 3 için sunucu tarafı
 tamamlandı: veritabanı tabloları, Google/Apple doğrulama kütüphanesi, uçlar,
 webhook'lar ve testler. Mobil tarafta hesap girişi, sunucudan yetki doğrulama ve
-7 günlük çevrimdışı önbellek de tamamlandı. Mağaza SDK'sı ve satın alma ekranı
-henüz yoktur; bu nedenle uygulama hiçbir ücret almaz ve Premium kilidi uygulamaz.
+7 günlük çevrimdışı önbellek de tamamlandı. Aşama 4'ün ilk dilimi olarak web'de
+hesapsız, tarayıcıda çalışan salt okunur `.izleer` görüntüleyici eklendi.
+Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbir
+ücret almaz ve Premium kilidi uygulamaz.
 
 ---
 
@@ -825,6 +851,9 @@ henüz yoktur; bu nedenle uygulama hiçbir ücret almaz ve Premium kilidi uygula
 - **Paylaşım durumu kesin değil.** `SHARED` hedefe kaydı kanıtlamaz.
 - **Web/Android ürünleri ayrıdır.** Bu uygulama mevcut web ve Kotlin uygulamasının
   yerini almaz; veri modeli bilinçli olarak ayrı tutulur.
+- **Web görüntüleyici salt okunur ve yeni yedeklere bağlı.** `/ice-aktar`
+  düzenleme/geri yükleme yapmaz ve `metadata/arsiv.json` içermeyen eski yedekleri
+  açamaz; bu durumda yeni yedek istenir. Sayfa metinleri şimdilik Türkçedir.
 - **EXIF politikası yok.** Orijinal dosyalar korunur; GPS temizleme seçeneği
   ileridedir.
 
@@ -853,9 +882,12 @@ npm.cmd run android
 ### Teslim doğrulaması
 
 - [x] `tsc --noEmit` temiz.
-- [x] Vitest birim testleri geçiyor (70 test).
+- [x] Vitest birim testleri geçiyor (72 test).
 - [x] Android için `expo export` paketi üretiliyor.
 - [x] API `tsc --noEmit`, Vitest (94 test) ve `npm run build` temiz.
+- [x] Web `tsc --noEmit` ve `next build` temiz; `/ice-aktar` sayfası derleniyor.
+- [x] `/ice-aktar` sentetik bir `.izleer` yedeğiyle gerçek tarayıcıda açıldı;
+      özet, fotoğraf, ölçüm ve not görüntülendi, konsol hatası yok.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
@@ -877,7 +909,9 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 4:** Web'de `.izleer` içe aktarma ve rapor görüntüleme.
+2. **Aşama 4 (kalan):** Web görüntüleyicide düzenleme, rapor dışa aktarma
+   (PDF/CSV) ve gelişmiş fotoğraf karşılaştırma; sayfa metinlerini diğer
+   dillere çevirme.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
 4. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı

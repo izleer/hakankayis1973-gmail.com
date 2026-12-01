@@ -145,6 +145,9 @@ const common = {
     'Noch niemand in deiner Freundesliste. Du kannst zuerst Freunde hinzufügen.',
   'Seçili kişiler görünürlüğü için en az bir kişi seçin.':
     'Wähle mindestens eine Person für die Sichtbarkeit „Ausgewählt“.',
+
+  // Yedek görüntüleyici
+  'Yedeğimi görüntüle': 'Meine Sicherung ansehen',
 } as const;
 
 export default common;

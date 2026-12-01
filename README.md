@@ -97,6 +97,8 @@ npm run dev                    # http://localhost:3000
 
 `mobile/` ayrı bir Expo uygulamasıdır; cihazdaki SQLite tek doğruluk kaynağıdır. Varlık, kayıt, ölçüm, hatırlatma, fotoğraf ve raporlar internet olmadan çalışır. PDF/CSV/XLSX raporları, klasörlü fotoğraf ZIP'i ve `.izleer` tam yedeği cihazda üretilir. Hesap girişi ve abonelik doğrulaması isteğe bağlıdır; arşiv verisi sunucuya gönderilmez ve son doğrulanan yetki 7 gün çevrimdışı geçerlidir.
 
+Web'deki `/ice-aktar` sayfası, mobil uygulamadan alınan `.izleer` yedeğini hesap açmadan ve dosyayı sunucuya yüklemeden tarayıcıda salt okunur olarak görüntüler.
+
 ```powershell
 cd mobile
 npm.cmd install

@@ -107,8 +107,13 @@ manifest.json
 database.sqlite
 assets/...
 metadata/kategoriler.json
+metadata/arsiv.json
 metadata/export_info.json
 ```
+
+`metadata/arsiv.json`, `database.sqlite` ile aynı anlık görüntüden üretilen
+okunabilir JSON kopyasıdır. Web'deki `/ice-aktar` sayfası yedeği hesap açmadan
+ve sunucuya yüklemeden bu dosyadan görüntüler.
 
 Geri yükleme yalnızca `asset_types`, `assets`, `entries`, `media` tablolarını
 birleştirir. `export_jobs`, `export_items` ve `subscription_cache` cihaza özgüdür

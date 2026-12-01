@@ -148,6 +148,9 @@ const common = {
     'Personne dans votre liste d’amis pour le moment. Vous pouvez d’abord ajouter des amis.',
   'Seçili kişiler görünürlüğü için en az bir kişi seçin.':
     'Choisissez au moins une personne pour la visibilité « Sélectionné ».',
+
+  // Yedek görüntüleyici
+  'Yedeğimi görüntüle': 'Afficher ma sauvegarde',
 } as const;
 
 export default common;

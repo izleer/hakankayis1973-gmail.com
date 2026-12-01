@@ -17,6 +17,15 @@ import {
 } from '../db/repo';
 import { getDatabase } from '../db';
 import { SCHEMA_VERSION } from '../db/schema';
+import {
+  ARCHIVE_SNAPSHOT_PATH,
+  archiveSnapshotFromRows,
+  type ArchiveAssetRow,
+  type ArchiveEntryRow,
+  type ArchiveMediaRow,
+  type ArchiveSnapshot,
+  type ArchiveTypeRow,
+} from '../lib/archive-snapshot';
 import { newId } from '../lib/ids';
 import { ensureAppDirectories, exportFile, mediaFile, mediaRoot, workDirectory, workRoot } from '../lib/paths';
 import { compactStamp, isSafeArchivePath } from '../lib/slug';
@@ -96,12 +105,48 @@ export async function createBackup(
     const databaseBytes = snapshotFile.size;
     const databaseHash = await snapshotFile.digest('SHA-256');
 
-    const [assets, entries, mediaCount, types] = await Promise.all([
-      countTable('assets'),
-      countTable('entries'),
-      countTable('media'),
-      countTable('asset_types'),
-    ]);
+    // JSON anlık görüntüsü, aynı SQLite kopyasından üretilir; böylece web
+    // görüntüleyici ile geri yükleme aynı veriyi görür.
+    const snapshotDb = await SQLite.openDatabaseAsync(
+      'database.sqlite',
+      { useNewConnection: true },
+      tempDirectory.uri,
+    );
+    let archiveSnapshot: ArchiveSnapshot;
+    try {
+      const [types, assets, entries, mediaRows] = await Promise.all([
+        snapshotDb.getAllAsync<ArchiveTypeRow>(
+          'SELECT slug, name, parent_slug, sort FROM asset_types ORDER BY sort, slug',
+        ),
+        snapshotDb.getAllAsync<ArchiveAssetRow>(
+          `SELECT id, name, type_slug, description, location, acquired_on, cover_path,
+                  visibility, status, created_at, updated_at, deleted_at
+           FROM assets ORDER BY created_at, id`,
+        ),
+        snapshotDb.getAllAsync<ArchiveEntryRow>(
+          `SELECT id, asset_id, type, title, note, occurred_at, measurement_value,
+                  measurement_unit, reminder_at, reminder_done, extra_json,
+                  created_at, updated_at, deleted_at
+           FROM entries ORDER BY occurred_at, id`,
+        ),
+        snapshotDb.getAllAsync<ArchiveMediaRow>(
+          `SELECT id, asset_id, entry_id, kind, relative_path, mime, bytes, width,
+                  height, created_at, deleted_at
+           FROM media ORDER BY created_at, id`,
+        ),
+      ]);
+      archiveSnapshot = archiveSnapshotFromRows({
+        generatedAt: new Date().toISOString(),
+        types,
+        assets,
+        entries,
+        media: mediaRows,
+      });
+    } finally {
+      await snapshotDb.closeAsync();
+    }
+
+    const { counts } = archiveSnapshot;
 
     const media = await listAllMedia(true);
     const existing = media.filter((item) => mediaFile(item.relativePath).exists);
@@ -168,6 +213,9 @@ export async function createBackup(
       ),
     );
 
+    // Web ve diğer SQLite'sız istemciler için okunabilir anlık görüntü.
+    addTextFile(zip, ARCHIVE_SNAPSHOT_PATH, JSON.stringify(archiveSnapshot, null, 2));
+
     const archiveId = newId();
     const manifest: BackupManifest = {
       format: 'izleer-backup',
@@ -176,7 +224,7 @@ export async function createBackup(
       appVersion: appVersion(),
       label: options.label,
       createdAt: new Date().toISOString(),
-      counts: { assets, entries, media: mediaCount, types },
+      counts,
       bytes: {
         database: databaseBytes,
         media: mediaBytes,
@@ -205,7 +253,8 @@ export async function createBackup(
           bytes: manifest.bytes,
           note:
             'Bu arşiv; manifest.json, tutarlı SQLite anlık görüntüsü (database.sqlite), ' +
-            'orijinal medya dosyaları (assets/) ve metadata/ bilgilerini içerir. ' +
+            'orijinal medya dosyaları (assets/), metadata/arsiv.json (okunabilir JSON ' +
+            'anlık görüntüsü) ve metadata/ bilgilerini içerir. ' +
             'Geri yükleme birleştirme (merge) modundadır; aynı UUID ikinci kez eklenmez.',
         },
         null,
