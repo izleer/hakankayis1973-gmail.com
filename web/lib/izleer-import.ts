@@ -288,3 +288,30 @@ export function typeName(archive: ImportedArchive, slug: string | null): string 
   if (!slug) return null;
   return archive.assetTypes.find((type) => type.slug === slug)?.name ?? slug;
 }
+
+export interface MeasurementSeries {
+  unit: string;
+  entries: ImportedEntry[];
+}
+
+/**
+ * Ölçüm kayıtlarını birime göre gruplar ve eskiden yeniye sıralar.
+ * Grafik için en az iki nokta gerekir; tek ölçüm seri sayılmaz.
+ */
+export function measurementSeries(entries: ImportedEntry[]): MeasurementSeries[] {
+  const groups = new Map<string, ImportedEntry[]>();
+  for (const entry of entries) {
+    if (entry.measurementValue === null) continue;
+    const unit = entry.measurementUnit ?? '';
+    const list = groups.get(unit) ?? [];
+    list.push(entry);
+    groups.set(unit, list);
+  }
+  return [...groups.entries()]
+    .map(([unit, list]) => ({
+      unit,
+      entries: [...list].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)),
+    }))
+    .filter((series) => series.entries.length >= 2)
+    .sort((a, b) => a.unit.localeCompare(b.unit, 'tr'));
+}

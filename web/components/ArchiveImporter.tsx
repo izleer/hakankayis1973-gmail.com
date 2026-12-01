@@ -8,6 +8,7 @@ import {
   isSafeMediaPath,
   mediaArchivePath,
   mediaForAsset,
+  measurementSeries,
   parseArchiveSnapshot,
   parseManifest,
   typeName,
@@ -16,6 +17,7 @@ import {
   type ImportedEntry,
   type ImportedMedia,
   type LoadedArchive,
+  type MeasurementSeries,
 } from '@/lib/izleer-import';
 import { entryTypeLabels, formatBytes, formatDate, formatNumber } from '@/lib/format';
 import { assetsCsv, entriesCsv } from '@/lib/izleer-csv';
@@ -56,6 +58,64 @@ function safeFilePart(value: string): string {
       .replace(/[^a-zA-Z0-9._-]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 40) || 'varlik'
+  );
+}
+
+function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
+  return (
+    <div className={styles.charts}>
+      {series.map((item) => {
+        const values = item.entries.map((entry) => entry.measurementValue as number);
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const span = max - min || 1;
+        const width = 320;
+        const height = 90;
+        const pad = 8;
+        const points = values.map((value, index) => ({
+          x: pad + (index / Math.max(1, values.length - 1)) * (width - pad * 2),
+          y: pad + (1 - (value - min) / span) * (height - pad * 2),
+        }));
+        const unit = item.unit ? ` ${item.unit}` : '';
+        const label = item.unit ? `${item.unit} ölçümleri` : 'Ölçümler';
+        return (
+          <figure key={item.unit || 'unitless'} className={styles.chartCard}>
+            <figcaption className={styles.chartTitle}>
+              {label} · {item.entries.length} kayıt
+            </figcaption>
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className={styles.chartSvg}
+              role="img"
+              aria-label={`${label}, en düşük ${formatNumber(min)}${unit}, en yüksek ${formatNumber(max)}${unit}`}
+            >
+              <polyline
+                points={points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {points.map((point, index) => (
+                <circle
+                  key={item.entries[index]?.id ?? index}
+                  cx={point.x}
+                  cy={point.y}
+                  r="2.6"
+                  fill="currentColor"
+                />
+              ))}
+            </svg>
+            <p className={styles.chartMeta}>
+              En düşük {formatNumber(min)}
+              {unit} · En yüksek {formatNumber(max)}
+              {unit}
+            </p>
+          </figure>
+        );
+      })}
+    </div>
   );
 }
 
@@ -239,6 +299,7 @@ export function ArchiveImporter() {
   const { manifest, archive } = loaded;
   const selectedEntries = selectedAsset ? entriesForAsset(archive, selectedAsset.id) : [];
   const selectedMedia = selectedAsset ? mediaForAsset(archive, selectedAsset.id) : [];
+  const series = measurementSeries(selectedEntries);
   const photos = selectedAsset ? selectedMedia.slice(0, MAX_PHOTOS) : [];
 
   return (
@@ -376,6 +437,13 @@ export function ArchiveImporter() {
                   ) : null}
                 </>
               )}
+
+              {series.length > 0 ? (
+                <>
+                  <h3 className={styles.sectionTitle}>Ölçüm grafiği</h3>
+                  <MeasurementChart series={series} />
+                </>
+              ) : null}
 
               <div className={styles.sectionHead}>
                 <h3 className={styles.sectionTitle}>Zaman çizelgesi</h3>

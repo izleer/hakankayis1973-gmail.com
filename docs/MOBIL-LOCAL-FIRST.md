@@ -439,13 +439,19 @@ olarak üretilir. Sayfa kapanınca URL'ler serbest bırakılır.
 | Bileşen | Yol | Not |
 |---|---|---|
 | Sayfa | `web/app/ice-aktar/page.tsx` | Herkese açık, `(app)` kabuğu dışında |
-| Arayüz | `web/components/ArchiveImporter.tsx` | Dosya seçimi, özet, varlık listesi, fotoğraf ve zaman çizelgesi |
-| Doğrulama | `web/lib/izleer-import.ts` | Manifest/JSON şema doğrulaması, yol güvenliği, filtreler |
+| Arayüz | `web/components/ArchiveImporter.tsx` | Dosya seçimi, özet, varlık listesi, fotoğraf, ölçüm grafiği ve zaman çizelgesi |
+| Doğrulama | `web/lib/izleer-import.ts` | Manifest/JSON şema doğrulaması, yol güvenliği, filtreler, `measurementSeries` |
 | CSV | `web/lib/izleer-csv.ts` | Tüm arşiv ve tek varlık için istemci tarafı CSV |
 | Bağlantı | `web/components/AuthForm.tsx` | Giriş/kayıt ekranından “Yedeğimi görüntüle” |
 
-Sınırlar: yalnızca salt okunur görüntüleme, yazdırma ve CSV indirme vardır;
-düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada yapılır. Tarayıcı
+Ölçüm grafiği: bir varlığın ölçüm kayıtları birime göre gruplanır ve eskiden
+yeniye sıralanır; en az iki nokta olan her birim için SVG çizgi grafiği ve en
+düşük/en yüksek değerler gösterilir. Tek ölçümlü birimler yalnızca zaman
+çizelgesinde kalır.
+
+Sınırlar: yalnızca salt okunur görüntüleme, yazdırma, ölçüm grafiği ve CSV
+indirme vardır; düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada
+yapılır. Tarayıcı
 görüntüleyici en fazla 1 GB'lık yedeği açar; daha büyük arşivler için mobil
 uygulamadaki fotoğraf ZIP'i kullanılmalıdır. Görüntüleyici
 `metadata/arsiv.json` içeren yedekleri okur; bu dosyayı içermeyen eski
@@ -895,6 +901,8 @@ npm.cmd run android
       özet, fotoğraf, ölçüm ve not görüntülendi, konsol hatası yok.
 - [x] Web görüntüleyiciden tüm arşiv ve tek varlık CSV indirmeleri tarayıcıda
       doğrulandı; Türkçe karakterler ve ölçüm alanları doğru.
+- [x] Ölçüm grafiği gerçek tarayıcıda üç noktalı sentetik arşivle doğrulandı;
+      tek grafik çizildi ve CSV ile aynı üç ölçümü gösterdi, konsol hatası yok.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
