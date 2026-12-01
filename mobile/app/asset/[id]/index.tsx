@@ -16,9 +16,11 @@ import {
   StatTile,
 } from '@/components/ui';
 import { EntryRow } from '@/components/entry-row';
+import { MeasurementChart } from '@/components/measurement-chart';
 import { getAsset, listAssetMedia, listEntries, setAssetStatus, softDeleteAsset } from '@/src/db/repo';
 import { makeCover, removeMedia } from '@/src/services/media';
 import { formatBytes, formatDate, formatNumber } from '@/src/lib/format';
+import { measurementSeries } from '@/src/lib/measurements';
 import { mediaUri } from '@/src/lib/paths';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { theme } from '@/src/theme';
@@ -100,6 +102,7 @@ export default function AssetDetailScreen() {
   const media = data?.media ?? [];
   const entries = data?.entries ?? [];
   const measurements = entries.filter((entry) => entry.type === 'measurement').length;
+  const series = measurementSeries(entries);
   const totalMediaBytes = media.reduce((sum, item) => sum + item.bytes, 0);
 
   return (
@@ -196,6 +199,16 @@ export default function AssetDetailScreen() {
                 ))}
               </ScrollView>
             )}
+
+            {series.length > 0 ? (
+              <>
+                <SectionTitle
+                  title="Ölçüm gelişimi"
+                  description="Birim başına en az iki ölçüm gerekir"
+                />
+                <MeasurementChart series={series} />
+              </>
+            ) : null}
 
             <SectionTitle
               title="Zaman çizelgesi"

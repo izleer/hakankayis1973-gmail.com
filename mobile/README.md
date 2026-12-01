@@ -54,6 +54,8 @@ npm.cmd run android
 - **Varlıklar:** 25 tür, arama, tür filtresi, aktif/arşiv, yumuşak silme.
 - **Zaman çizelgesi:** not, fotoğraf, bakım, edinme, ölçüm, sağlık, olay, belge,
   hatırlatma.
+- **Ölçüm gelişimi:** varlık detayında birim başına en az iki ölçümden çubuk
+  grafiği, en düşük/en yüksek değer ve dönem değişimi.
 - **Fotoğraflar:** galeri/kamera, kapak seçimi, orijinal dosya koruma.
 - **Hatırlatmalar:** bekleyen/tamamlanan, ana ekranda yaklaşanlar.
 - **Raporlar:** PDF, CSV, XLSX; tür, kapsam, tarih aralığı ve içerik seçimi.

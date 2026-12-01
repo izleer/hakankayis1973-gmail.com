@@ -38,7 +38,7 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | Ana ekran | `app/(tabs)/index.tsx` | ✅ | Özet, yaklaşan hatırlatmalar, son kayıtlar, son yedek |
 | Varlıklar | `app/(tabs)/assets.tsx` | ✅ | Arama, tür filtresi, aktif/arşiv |
 | Varlık ekle | `app/asset/new.tsx` | ✅ | 25 tür, konum, edinme tarihi |
-| Varlık detay | `app/asset/[id]/index.tsx` | ✅ | Kapak, galeri, zaman çizelgesi, arşiv/sil |
+| Varlık detay | `app/asset/[id]/index.tsx` | ✅ | Kapak, galeri, ölçüm gelişim grafiği, zaman çizelgesi, arşiv/sil |
 | Varlık düzenle | `app/asset/[id]/edit.tsx` | ✅ | |
 | Varlık fotoğrafları | `app/asset/[id]/photos.tsx` | ✅ | Galeri/kamera, kapak, sil |
 | Kayıt ekle/düzenle | `app/asset/[id]/entry.tsx`, `app/entry/[id]/edit.tsx` | ✅ | 9 kayıt türü, ölçüm, hatırlatma, fotoğraf |
@@ -67,6 +67,8 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | ZIP | `src/lib/zip.ts` | JSZip sarmalayıcı |
 | XLSX | `src/lib/xlsx.ts` | Bağımlılıksız minimal OOXML üretici |
 | PDF HTML | `src/lib/reporthtml.ts` | Yazdırmaya hazır rapor HTML/CSS |
+| Ölçüm serisi | `src/lib/measurements.ts` | Birim gruplama, sıralama, min/max ve değişim |
+| Ölçüm grafiği | `components/measurement-chart.tsx` | View tabanlı çubuk grafik, yatay kaydırma |
 
 ---
 
@@ -490,7 +492,9 @@ cihaz kapasitesi doğal sınırdır ve uygulama kullanımı gösterir.
 | İleri analiz / çoklu cihaz | — | — | ✅ |
 
 > Not: Bu sürümde reklam yoktur ve satın alma ekranı yoktur. Yukarıdaki tablo
-> Aşama 3 için hedef politikadır.
+> Aşama 3 için hedef politikadır. Mağaza SDK'sı gelene kadar hiçbir yerel özellik
+> plana göre kilitlenmez; ölçüm grafiği bu nedenle şimdilik herkese açıktır.
+> Kilitler mağaza akışıyla birlikte devreye alınacaktır.
 
 ### 7.3. Bulut tabloları (yeniden oluşturuldu)
 
@@ -893,7 +897,10 @@ npm.cmd run android
 ### Teslim doğrulaması
 
 - [x] `tsc --noEmit` temiz.
-- [x] Vitest birim testleri geçiyor (72 test).
+- [x] Vitest birim testleri geçiyor (78 test).
+- [x] Mobil varlık detayına ölçüm gelişim grafiği eklendi; birim gruplama,
+      sıralama ve değişim hesabı birim testleriyle doğrulandı, Android paketi
+      üretiliyor.
 - [x] Android için `expo export` paketi üretiliyor.
 - [x] API `tsc --noEmit`, Vitest (94 test) ve `npm run build` temiz.
 - [x] Web `tsc --noEmit` ve `next build` temiz; `/ice-aktar` sayfası derleniyor.
