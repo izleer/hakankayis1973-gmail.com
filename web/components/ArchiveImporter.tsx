@@ -18,9 +18,11 @@ import {
   type LoadedArchive,
 } from '@/lib/izleer-import';
 import { entryTypeLabels, formatBytes, formatDate, formatNumber } from '@/lib/format';
+import { assetsCsv, entriesCsv } from '@/lib/izleer-csv';
 import styles from './ArchiveImporter.module.css';
 
 const MAX_PHOTOS = 80;
+const MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024;
 
 type Status = 'idle' | 'reading' | 'ready' | 'error';
 
@@ -32,6 +34,29 @@ function entryMeasurement(entry: ImportedEntry): string | null {
   if (entry.measurementValue === null) return null;
   const unit = entry.measurementUnit ? ` ${entry.measurementUnit}` : '';
   return `${formatNumber(entry.measurementValue)}${unit}`;
+}
+
+function downloadCsv(prefix: string, text: string): void {
+  const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function safeFilePart(value: string): string {
+  return (
+    value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'varlik'
+  );
 }
 
 export function ArchiveImporter() {
@@ -130,6 +155,12 @@ export function ArchiveImporter() {
       setFileName(file.name);
 
       try {
+        if (file.size > MAX_ARCHIVE_BYTES) {
+          throw new Error(
+            'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). ' +
+              'Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.',
+          );
+        }
         const buffer = await file.arrayBuffer();
         const zip = await JSZip.loadAsync(buffer);
 
@@ -221,6 +252,20 @@ export function ArchiveImporter() {
           </p>
         </div>
         <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => downloadCsv('izleer-kayitlar', entriesCsv(archive))}
+          >
+            Kayıtlar (CSV)
+          </button>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => downloadCsv('izleer-varliklar', assetsCsv(archive))}
+          >
+            Varlıklar (CSV)
+          </button>
           <button type="button" className={styles.secondaryButton} onClick={() => window.print()}>
             Yazdır
           </button>
@@ -332,7 +377,21 @@ export function ArchiveImporter() {
                 </>
               )}
 
-              <h3 className={styles.sectionTitle}>Zaman çizelgesi</h3>
+              <div className={styles.sectionHead}>
+                <h3 className={styles.sectionTitle}>Zaman çizelgesi</h3>
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  onClick={() =>
+                    downloadCsv(
+                      `izleer-${safeFilePart(selectedAsset.name)}-kayitlar`,
+                      entriesCsv(archive, selectedAsset.id),
+                    )
+                  }
+                >
+                  CSV indir
+                </button>
+              </div>
               {selectedEntries.length === 0 ? (
                 <p className={styles.empty}>Bu varlıkta kayıt yok.</p>
               ) : (

@@ -441,10 +441,13 @@ olarak üretilir. Sayfa kapanınca URL'ler serbest bırakılır.
 | Sayfa | `web/app/ice-aktar/page.tsx` | Herkese açık, `(app)` kabuğu dışında |
 | Arayüz | `web/components/ArchiveImporter.tsx` | Dosya seçimi, özet, varlık listesi, fotoğraf ve zaman çizelgesi |
 | Doğrulama | `web/lib/izleer-import.ts` | Manifest/JSON şema doğrulaması, yol güvenliği, filtreler |
+| CSV | `web/lib/izleer-csv.ts` | Tüm arşiv ve tek varlık için istemci tarafı CSV |
 | Bağlantı | `web/components/AuthForm.tsx` | Giriş/kayıt ekranından “Yedeğimi görüntüle” |
 
-Sınırlar: yalnızca salt okunur görüntüleme ve yazdırma vardır; düzenleme,
-geri yükleme ve rapor dışa aktarma mobil uygulamada yapılır. Görüntüleyici
+Sınırlar: yalnızca salt okunur görüntüleme, yazdırma ve CSV indirme vardır;
+düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada yapılır. Tarayıcı
+görüntüleyici en fazla 1 GB'lık yedeği açar; daha büyük arşivler için mobil
+uygulamadaki fotoğraf ZIP'i kullanılmalıdır. Görüntüleyici
 `metadata/arsiv.json` içeren yedekleri okur; bu dosyayı içermeyen eski
 yedekler için güncel uygulamayla yeni yedek alınması istenir. Sayfa metinleri
 şimdilik yalnızca Türkçedir.
@@ -852,8 +855,10 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
 - **Web/Android ürünleri ayrıdır.** Bu uygulama mevcut web ve Kotlin uygulamasının
   yerini almaz; veri modeli bilinçli olarak ayrı tutulur.
 - **Web görüntüleyici salt okunur ve yeni yedeklere bağlı.** `/ice-aktar`
-  düzenleme/geri yükleme yapmaz ve `metadata/arsiv.json` içermeyen eski yedekleri
-  açamaz; bu durumda yeni yedek istenir. Sayfa metinleri şimdilik Türkçedir.
+  düzenleme/geri yükleme yapmaz, en fazla 1 GB yedek açar ve
+  `metadata/arsiv.json` içermeyen eski yedekleri açamaz; bu durumda yeni yedek
+  istenir. Görüntüleme, yazdırma ve CSV indirme vardır; sayfa metinleri şimdilik
+  Türkçedir.
 - **EXIF politikası yok.** Orijinal dosyalar korunur; GPS temizleme seçeneği
   ileridedir.
 
@@ -888,6 +893,8 @@ npm.cmd run android
 - [x] Web `tsc --noEmit` ve `next build` temiz; `/ice-aktar` sayfası derleniyor.
 - [x] `/ice-aktar` sentetik bir `.izleer` yedeğiyle gerçek tarayıcıda açıldı;
       özet, fotoğraf, ölçüm ve not görüntülendi, konsol hatası yok.
+- [x] Web görüntüleyiciden tüm arşiv ve tek varlık CSV indirmeleri tarayıcıda
+      doğrulandı; Türkçe karakterler ve ölçüm alanları doğru.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
