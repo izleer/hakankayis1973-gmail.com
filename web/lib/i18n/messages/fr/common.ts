@@ -151,6 +151,70 @@ const common = {
 
   // Yedek görüntüleyici
   'Yedeğimi görüntüle': 'Afficher ma sauvegarde',
+  'Yedeği görüntüle': 'Afficher la sauvegarde',
+  'izleer .izleer yedeğinizi hesap açmadan, dosyayı sunucuya yüklemeden tarayıcınızda görüntüleyin.':
+    'Affichez votre sauvegarde izleer .izleer dans le navigateur sans créer de compte ni envoyer le fichier à un serveur.',
+  'Sayfa bağlantıları': 'Liens de page',
+  'Yerel görüntüleyici': 'Visionneuse locale',
+  'Yedeğinizi tarayıcıda açın': 'Ouvrez votre sauvegarde dans le navigateur',
+  '`.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya yüklenmez ve hesap açmanız gerekmez.':
+    'Choisissez votre fichier `.izleer` pour consulter vos objets, entrées et photos en lecture seule. Le fichier ne quitte pas votre appareil, n’est envoyé à aucun serveur et aucun compte n’est nécessaire.',
+  'Yedek okunuyor…': 'Lecture de la sauvegarde…',
+  'Yedek dosyası seç': 'Choisir le fichier de sauvegarde',
+  'Yedek açılamadı.': 'Impossible d’ouvrir la sauvegarde.',
+  'Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.':
+    'La sauvegarde est créée dans la section « Centre de données et de transfert » de l’application mobile izleer.',
+  'Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.':
+    'Aucune connexion n’est nécessaire pour la consulter ; la page fonctionne entièrement sur votre appareil.',
+  'Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.':
+    'Cet écran ne modifie pas vos données ; la modification et la restauration se font dans l’application mobile.',
+  'Salt okunur görüntüleme': 'Consultation en lecture seule',
+  'izleer yedeği': 'Sauvegarde izleer',
+  'uygulama {version}': 'application {version}',
+  'Kayıtlar (CSV)': 'Entrées (CSV)',
+  'Varlıklar (CSV)': 'Objets (CSV)',
+  Yazdır: 'Imprimer',
+  'Başka yedek aç': 'Ouvrir une autre sauvegarde',
+  'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
+    'Cette page décompresse la sauvegarde uniquement sur votre appareil. Aucun fichier n’est envoyé, aucun compte n’est nécessaire.',
+  'Yedek özeti': 'Résumé de la sauvegarde',
+  'Bu yedekte görüntülenecek varlık yok.': 'Aucun objet à afficher dans cette sauvegarde.',
+  'Tür yok': 'Aucun type',
+  'Tür seçilmedi': 'Aucun type sélectionné',
+  'Edinme: {date}': 'Acquis : {date}',
+  'Edinme tarihi': 'Date d’acquisition',
+  Arşivde: 'Archivé',
+  'Konum ve edinme tarihi yok': 'Aucun lieu ni date d’acquisition',
+  'Bu varlıkta fotoğraf yok.': 'Cet objet n’a pas de photo.',
+  '{name} fotoğrafı': 'Photo de {name}',
+  'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
+    'Affichage des {shown} premières photos ({total} au total).',
+  'Ölçüm grafiği': 'Graphique des mesures',
+  'Zaman çizelgesi': 'Chronologie',
+  'CSV indir': 'Télécharger le CSV',
+  'Bu varlıkta kayıt yok.': 'Cet objet n’a aucune entrée.',
+  'Hatırlatma: {date}': 'Rappel : {date}',
+  '{unit} ölçümleri': 'Mesures en {unit}',
+  'En düşük {min}{unit} · En yüksek {max}{unit}': 'Minimum {min}{unit} · Maximum {max}{unit}',
+  'Kayıt türü': 'Type d’entrée',
+  Birim: 'Unité',
+  'Kayıt sayısı': 'Nombre d’entrées',
+  'Fotoğraf sayısı': 'Nombre de photos',
+  Etkin: 'Actif',
+  'Bu dosya bir izleer yedeği değil.': 'Ce fichier n’est pas une sauvegarde izleer.',
+  'Yedek formatı desteklenmiyor (sürüm {version}).':
+    'Format de sauvegarde non pris en charge (version {version}).',
+  'Yedek manifestosu okunamadı.': 'Impossible de lire le manifeste de la sauvegarde.',
+  'Yedek bozuk veya eksik görünüyor.': 'La sauvegarde semble endommagée ou incomplète.',
+  'Arşiv anlık görüntüsü okunamadı veya desteklenmiyor.':
+    'L’instantané d’archive n’a pas pu être lu ou n’est pas pris en charge.',
+  'Yedek okunamadı.': 'Impossible de lire la sauvegarde.',
+  'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.':
+    'Cette sauvegarde est trop volumineuse pour la visionneuse du navigateur (1 Go maximum). Pour transférer l’archive photo sur un ordinateur, utilisez le ZIP photo de l’application mobile.',
+  'Yedek manifestosu (manifest.json) bulunamadı.':
+    'Manifeste de sauvegarde (manifest.json) introuvable.',
+  'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.':
+    'Cette sauvegarde ne contient pas l’instantané d’archive lu par la visionneuse web. Veuillez créer une nouvelle sauvegarde avec la version actuelle de l’application mobile izleer.',
 } as const;
 
 export default common;

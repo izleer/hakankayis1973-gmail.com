@@ -150,6 +150,71 @@ const common = {
 
   // Yedek görüntüleyici
   'Yedeğimi görüntüle': 'View my backup',
+  'Yedeği görüntüle': 'View backup',
+  'izleer .izleer yedeğinizi hesap açmadan, dosyayı sunucuya yüklemeden tarayıcınızda görüntüleyin.':
+    'View your izleer .izleer backup in the browser without creating an account or uploading the file to a server.',
+  'Sayfa bağlantıları': 'Page links',
+  'Yerel görüntüleyici': 'Local viewer',
+  'Yedeğinizi tarayıcıda açın': 'Open your backup in the browser',
+  '`.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya yüklenmez ve hesap açmanız gerekmez.':
+    'Choose your `.izleer` file to view your assets, entries and photos read-only. The file never leaves your device, is not uploaded to any server, and you do not need an account.',
+  'Yedek okunuyor…': 'Reading backup…',
+  'Yedek dosyası seç': 'Choose backup file',
+  'Yedek açılamadı.': 'Could not open the backup.',
+  'Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.':
+    'The backup is created in the “Data and Transfer Center” section of the izleer mobile app.',
+  'Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.':
+    'No internet is needed to view it; the page runs entirely on your device.',
+  'Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.':
+    'This screen does not change your data; editing and restoring are done in the mobile app.',
+  'Salt okunur görüntüleme': 'Read-only view',
+  'izleer yedeği': 'izleer backup',
+  'uygulama {version}': 'app {version}',
+  'Kayıtlar (CSV)': 'Entries (CSV)',
+  'Varlıklar (CSV)': 'Assets (CSV)',
+  Yazdır: 'Print',
+  'Başka yedek aç': 'Open another backup',
+  'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
+    'This page unpacks the backup only on your device. No file is uploaded, no account is needed.',
+  'Yedek özeti': 'Backup summary',
+  'Bu yedekte görüntülenecek varlık yok.': 'There are no assets to show in this backup.',
+  'Tür yok': 'No type',
+  'Tür seçilmedi': 'No type selected',
+  'Edinme: {date}': 'Acquired: {date}',
+  'Edinme tarihi': 'Acquisition date',
+  Arşivde: 'Archived',
+  'Konum ve edinme tarihi yok': 'No location or acquisition date',
+  'Bu varlıkta fotoğraf yok.': 'This asset has no photos.',
+  '{name} fotoğrafı': '{name} photo',
+  'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
+    'Showing the first {shown} photos ({total} total).',
+  'Ölçüm grafiği': 'Measurement chart',
+  'Zaman çizelgesi': 'Timeline',
+  'CSV indir': 'Download CSV',
+  'Bu varlıkta kayıt yok.': 'This asset has no entries.',
+  'Hatırlatma: {date}': 'Reminder: {date}',
+  '{unit} ölçümleri': '{unit} measurements',
+  'En düşük {min}{unit} · En yüksek {max}{unit}':
+    'Lowest {min}{unit} · Highest {max}{unit}',
+  'Kayıt türü': 'Entry type',
+  Birim: 'Unit',
+  'Kayıt sayısı': 'Entry count',
+  'Fotoğraf sayısı': 'Photo count',
+  Etkin: 'Active',
+  'Bu dosya bir izleer yedeği değil.': 'This file is not an izleer backup.',
+  'Yedek formatı desteklenmiyor (sürüm {version}).':
+    'Unsupported backup format (version {version}).',
+  'Yedek manifestosu okunamadı.': 'Could not read the backup manifest.',
+  'Yedek bozuk veya eksik görünüyor.': 'The backup looks damaged or incomplete.',
+  'Arşiv anlık görüntüsü okunamadı veya desteklenmiyor.':
+    'The archive snapshot could not be read or is not supported.',
+  'Yedek okunamadı.': 'Could not read the backup.',
+  'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.':
+    'This backup is too large for the browser viewer (1 GB maximum). To move the photo archive to a computer, use the photo ZIP in the mobile app.',
+  'Yedek manifestosu (manifest.json) bulunamadı.':
+    'Backup manifest (manifest.json) not found.',
+  'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.':
+    'This backup does not contain the archive snapshot that the web viewer reads. Please create a new backup with the current version of the izleer mobile app.',
 } as const;
 
 export default common;

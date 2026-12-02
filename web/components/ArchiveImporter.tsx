@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
 import {
   ARCHIVE_SNAPSHOT_PATH,
+  ArchiveImportError,
   entriesForAsset,
   isSafeMediaPath,
   mediaArchivePath,
@@ -20,7 +21,10 @@ import {
   type MeasurementSeries,
 } from '@/lib/izleer-import';
 import { entryTypeLabels, formatBytes, formatDate, formatNumber } from '@/lib/format';
-import { assetsCsv, entriesCsv } from '@/lib/izleer-csv';
+import { assetsCsv, entriesCsv, type CsvLabels } from '@/lib/izleer-csv';
+import { useI18n, useT } from '@/lib/i18n/client';
+import type { Locale } from '@/lib/i18n/config';
+import type { TFunction } from '@/lib/i18n/translate';
 import styles from './ArchiveImporter.module.css';
 
 const MAX_PHOTOS = 80;
@@ -28,14 +32,34 @@ const MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024;
 
 type Status = 'idle' | 'reading' | 'ready' | 'error';
 
-function typeLabel(type: string): string {
-  return entryTypeLabels[type as keyof typeof entryTypeLabels] ?? type;
+function describeArchiveError(error: unknown, t: TFunction): string {
+  if (error instanceof ArchiveImportError) {
+    switch (error.code) {
+      case 'not-backup':
+        return t('Bu dosya bir izleer yedeği değil.');
+      case 'unsupported-backup-version':
+        return t('Yedek formatı desteklenmiyor (sürüm {version}).', {
+          version: error.detail ?? '?',
+        });
+      case 'manifest-unreadable':
+        return t('Yedek manifestosu okunamadı.');
+      case 'malformed-record':
+        return t('Yedek bozuk veya eksik görünüyor.');
+      case 'snapshot-unreadable':
+        return t('Arşiv anlık görüntüsü okunamadı veya desteklenmiyor.');
+    }
+  }
+  if (error instanceof SyntaxError) {
+    return t('Yedek bozuk veya eksik görünüyor.');
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return t('Yedek okunamadı.');
 }
 
-function entryMeasurement(entry: ImportedEntry): string | null {
+function entryMeasurement(entry: ImportedEntry, locale: Locale): string | null {
   if (entry.measurementValue === null) return null;
   const unit = entry.measurementUnit ? ` ${entry.measurementUnit}` : '';
-  return `${formatNumber(entry.measurementValue)}${unit}`;
+  return `${formatNumber(entry.measurementValue, locale)}${unit}`;
 }
 
 function downloadCsv(prefix: string, text: string): void {
@@ -62,6 +86,10 @@ function safeFilePart(value: string): string {
 }
 
 function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
+  const t = useT();
+  const { locale } = useI18n();
+  if (series.length === 0) return null;
+
   return (
     <div className={styles.charts}>
       {series.map((item) => {
@@ -77,17 +105,24 @@ function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
           y: pad + (1 - (value - min) / span) * (height - pad * 2),
         }));
         const unit = item.unit ? ` ${item.unit}` : '';
-        const label = item.unit ? `${item.unit} ölçümleri` : 'Ölçümler';
+        const label = item.unit
+          ? t('{unit} ölçümleri', { unit: item.unit })
+          : t('Ölçümler');
+        const range = t('En düşük {min}{unit} · En yüksek {max}{unit}', {
+          min: formatNumber(min, locale),
+          max: formatNumber(max, locale),
+          unit,
+        });
         return (
           <figure key={item.unit || 'unitless'} className={styles.chartCard}>
             <figcaption className={styles.chartTitle}>
-              {label} · {item.entries.length} kayıt
+              {label} · {t('{count} kayıt', { count: item.entries.length })}
             </figcaption>
             <svg
               viewBox={`0 0 ${width} ${height}`}
               className={styles.chartSvg}
               role="img"
-              aria-label={`${label}, en düşük ${formatNumber(min)}${unit}, en yüksek ${formatNumber(max)}${unit}`}
+              aria-label={`${label}, ${range}`}
             >
               <polyline
                 points={points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')}
@@ -107,11 +142,7 @@ function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
                 />
               ))}
             </svg>
-            <p className={styles.chartMeta}>
-              En düşük {formatNumber(min)}
-              {unit} · En yüksek {formatNumber(max)}
-              {unit}
-            </p>
+            <p className={styles.chartMeta}>{range}</p>
           </figure>
         );
       })}
@@ -120,6 +151,8 @@ function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
 }
 
 export function ArchiveImporter() {
+  const t = useT();
+  const { locale } = useI18n();
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -217,22 +250,26 @@ export function ArchiveImporter() {
       try {
         if (file.size > MAX_ARCHIVE_BYTES) {
           throw new Error(
-            'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). ' +
-              'Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.',
+            t(
+              'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.',
+            ),
           );
         }
         const buffer = await file.arrayBuffer();
         const zip = await JSZip.loadAsync(buffer);
 
         const manifestFile = zip.file('manifest.json');
-        if (!manifestFile) throw new Error('Yedek manifestosu (manifest.json) bulunamadı.');
+        if (!manifestFile) {
+          throw new Error(t('Yedek manifestosu (manifest.json) bulunamadı.'));
+        }
         const manifest = parseManifest(JSON.parse(await manifestFile.async('string')));
 
         const snapshotFile = zip.file(ARCHIVE_SNAPSHOT_PATH);
         if (!snapshotFile) {
           throw new Error(
-            'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. ' +
-              'Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.',
+            t(
+              'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.',
+            ),
           );
         }
         const archive = parseArchiveSnapshot(JSON.parse(await snapshotFile.async('string')));
@@ -244,10 +281,10 @@ export function ArchiveImporter() {
         revokeUrls();
         zipRef.current = null;
         setStatus('error');
-        setError(caught instanceof Error ? caught.message : 'Yedek okunamadı.');
+        setError(describeArchiveError(caught, t));
       }
     },
-    [revokeUrls],
+    [revokeUrls, t],
   );
 
   const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -259,14 +296,14 @@ export function ArchiveImporter() {
   if (!loaded) {
     return (
       <section className={styles.uploadCard} aria-labelledby="ice-aktar-baslik">
-        <p className={styles.eyebrow}>Yerel görüntüleyici</p>
+        <p className={styles.eyebrow}>{t('Yerel görüntüleyici')}</p>
         <h1 id="ice-aktar-baslik" className={styles.title}>
-          Yedeğinizi tarayıcıda açın
+          {t('Yedeğinizi tarayıcıda açın')}
         </h1>
         <p className={styles.lead}>
-          `.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı
-          salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya
-          yüklenmez ve hesap açmanız gerekmez.
+          {t(
+            '`.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya yüklenmez ve hesap açmanız gerekmez.',
+          )}
         </p>
 
         <label className={styles.fileLabel}>
@@ -277,20 +314,30 @@ export function ArchiveImporter() {
             className={styles.fileInput}
             disabled={status === 'reading'}
           />
-          {status === 'reading' ? 'Yedek okunuyor…' : 'Yedek dosyası seç'}
+          {status === 'reading' ? t('Yedek okunuyor…') : t('Yedek dosyası seç')}
         </label>
 
         {error ? (
           <div className={styles.error} role="alert">
-            <strong>Yedek açılamadı.</strong>
+            <strong>{t('Yedek açılamadı.')}</strong>
             <span>{error}</span>
           </div>
         ) : null}
 
         <ul className={styles.hints}>
-          <li>Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.</li>
-          <li>Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.</li>
-          <li>Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.</li>
+          <li>
+            {t(
+              'Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.',
+            )}
+          </li>
+          <li>
+            {t('Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.')}
+          </li>
+          <li>
+            {t(
+              'Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.',
+            )}
+          </li>
         </ul>
       </section>
     );
@@ -302,68 +349,89 @@ export function ArchiveImporter() {
   const series = measurementSeries(selectedEntries);
   const photos = selectedAsset ? selectedMedia.slice(0, MAX_PHOTOS) : [];
 
+  const typeLabel = (type: string) =>
+    t(entryTypeLabels[type as keyof typeof entryTypeLabels] ?? type);
+  const csvLabels: CsvLabels = {
+    asset: t('Varlık'),
+    category: t('Kategori'),
+    entryType: t('Kayıt türü'),
+    title: t('Başlık'),
+    date: t('Tarih'),
+    measurement: t('Ölçüm'),
+    unit: t('Birim'),
+    note: t('Not'),
+    location: t('Konum'),
+    acquired: t('Edinme tarihi'),
+    status: t('Durum'),
+    entryCount: t('Kayıt sayısı'),
+    photoCount: t('Fotoğraf sayısı'),
+    archived: t('Arşivde'),
+    active: t('Etkin'),
+  };
+
   return (
     <div className={styles.viewer}>
       <header className={styles.viewerHeader}>
         <div>
-          <p className={styles.eyebrow}>Salt okunur görüntüleme</p>
-          <h1 className={styles.viewerTitle}>{manifest.label || 'izleer yedeği'}</h1>
+          <p className={styles.eyebrow}>{t('Salt okunur görüntüleme')}</p>
+          <h1 className={styles.viewerTitle}>{manifest.label || t('izleer yedeği')}</h1>
           <p className={styles.meta}>
-            {fileName} · {formatDate(manifest.createdAt)} · uygulama {manifest.appVersion}
+            {fileName} · {formatDate(manifest.createdAt, locale)} ·{' '}
+            {t('uygulama {version}', { version: manifest.appVersion })}
           </p>
         </div>
         <div className={styles.headerActions}>
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={() => downloadCsv('izleer-kayitlar', entriesCsv(archive))}
+            onClick={() => downloadCsv('izleer-kayitlar', entriesCsv(archive, { labels: csvLabels, typeLabel }))}
           >
-            Kayıtlar (CSV)
+            {t('Kayıtlar (CSV)')}
           </button>
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={() => downloadCsv('izleer-varliklar', assetsCsv(archive))}
+            onClick={() => downloadCsv('izleer-varliklar', assetsCsv(archive, { labels: csvLabels }))}
           >
-            Varlıklar (CSV)
+            {t('Varlıklar (CSV)')}
           </button>
           <button type="button" className={styles.secondaryButton} onClick={() => window.print()}>
-            Yazdır
+            {t('Yazdır')}
           </button>
           <button type="button" className={styles.secondaryButton} onClick={reset}>
-            Başka yedek aç
+            {t('Başka yedek aç')}
           </button>
         </div>
       </header>
 
       <p className={styles.privacy}>
-        Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.
+        {t('Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.')}
       </p>
 
-      <section className={styles.summary} aria-label="Yedek özeti">
+      <section className={styles.summary} aria-label={t('Yedek özeti')}>
         <div className={styles.stat}>
-          <span className={styles.statValue}>{formatNumber(assets.length)}</span>
-          <span className={styles.statLabel}>Varlık</span>
+          <span className={styles.statValue}>{formatNumber(assets.length, locale)}</span>
+          <span className={styles.statLabel}>{t('Varlık')}</span>
         </div>
         <div className={styles.stat}>
-          <span className={styles.statValue}>{formatNumber(archive.counts.entries)}</span>
-          <span className={styles.statLabel}>Kayıt</span>
+          <span className={styles.statValue}>{formatNumber(archive.counts.entries, locale)}</span>
+          <span className={styles.statLabel}>{t('Kayıt')}</span>
         </div>
         <div className={styles.stat}>
-          <span className={styles.statValue}>{formatNumber(archive.counts.media)}</span>
-          <span className={styles.statLabel}>Fotoğraf</span>
+          <span className={styles.statValue}>{formatNumber(archive.counts.media, locale)}</span>
+          <span className={styles.statLabel}>{t('Fotoğraf')}</span>
         </div>
         <div className={styles.stat}>
-          <span className={styles.statValue}>{formatNumber(archive.counts.types)}</span>
-          <span className={styles.statLabel}>Kategori</span>
+          <span className={styles.statValue}>{formatNumber(archive.counts.types, locale)}</span>
+          <span className={styles.statLabel}>{t('Kategori')}</span>
         </div>
       </section>
 
       {assets.length === 0 ? (
-        <p className={styles.empty}>Bu yedekte görüntülenecek varlık yok.</p>
+        <p className={styles.empty}>{t('Bu yedekte görüntülenecek varlık yok.')}</p>
       ) : (
         <div className={styles.layout}>
-          <nav className={styles.assetList} aria-label="Varlıklar">
+          <nav className={styles.assetList} aria-label={t('Varlıklar')}>
             {assets.map((asset) => {
               const count = entriesForAsset(archive, asset.id).length;
               const active = selectedAsset?.id === asset.id;
@@ -377,7 +445,8 @@ export function ArchiveImporter() {
                 >
                   <span className={styles.assetName}>{asset.name}</span>
                   <span className={styles.assetMeta}>
-                    {typeName(archive, asset.typeSlug) ?? 'Tür yok'} · {formatNumber(count)} kayıt
+                    {typeName(archive, asset.typeSlug) ?? t('Tür yok')} ·{' '}
+                    {t('{count} kayıt', { count })}
                   </span>
                 </button>
               );
@@ -389,19 +458,21 @@ export function ArchiveImporter() {
               <header className={styles.detailHeader}>
                 <div>
                   <p className={styles.detailType}>
-                    {typeName(archive, selectedAsset.typeSlug) ?? 'Tür seçilmedi'}
+                    {typeName(archive, selectedAsset.typeSlug) ?? t('Tür seçilmedi')}
                   </p>
                   <h2 className={styles.detailTitle}>{selectedAsset.name}</h2>
                   <p className={styles.meta}>
                     {[
                       selectedAsset.location,
                       selectedAsset.acquiredOn
-                        ? `Edinme: ${formatDate(selectedAsset.acquiredOn)}`
+                        ? t('Edinme: {date}', {
+                            date: formatDate(selectedAsset.acquiredOn, locale),
+                          })
                         : null,
-                      selectedAsset.status === 'archived' ? 'Arşivde' : null,
+                      selectedAsset.status === 'archived' ? t('Arşivde') : null,
                     ]
                       .filter(Boolean)
-                      .join(' · ') || 'Konum ve edinme tarihi yok'}
+                      .join(' · ') || t('Konum ve edinme tarihi yok')}
                   </p>
                   {selectedAsset.description ? (
                     <p className={styles.description}>{selectedAsset.description}</p>
@@ -409,9 +480,9 @@ export function ArchiveImporter() {
                 </div>
               </header>
 
-              <h3 className={styles.sectionTitle}>Fotoğraflar</h3>
+              <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
               {photos.length === 0 ? (
-                <p className={styles.empty}>Bu varlıkta fotoğraf yok.</p>
+                <p className={styles.empty}>{t('Bu varlıkta fotoğraf yok.')}</p>
               ) : (
                 <>
                   <div className={styles.photoGrid}>
@@ -421,18 +492,25 @@ export function ArchiveImporter() {
                         <figure key={item.id} className={styles.photo}>
                           {url ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={url} alt={`${selectedAsset.name} fotoğrafı`} loading="lazy" />
+                            <img
+                              src={url}
+                              alt={t('{name} fotoğrafı', { name: selectedAsset.name })}
+                              loading="lazy"
+                            />
                           ) : (
                             <div className={styles.photoPlaceholder} aria-hidden="true" />
                           )}
-                          <figcaption>{formatBytes(item.bytes)}</figcaption>
+                          <figcaption>{formatBytes(item.bytes, locale)}</figcaption>
                         </figure>
                       );
                     })}
                   </div>
                   {selectedMedia.length > MAX_PHOTOS ? (
                     <p className={styles.note}>
-                      İlk {MAX_PHOTOS} fotoğraf gösteriliyor ({selectedMedia.length} toplam).
+                      {t('İlk {shown} fotoğraf gösteriliyor ({total} toplam).', {
+                        shown: MAX_PHOTOS,
+                        total: selectedMedia.length,
+                      })}
                     </p>
                   ) : null}
                 </>
@@ -440,38 +518,42 @@ export function ArchiveImporter() {
 
               {series.length > 0 ? (
                 <>
-                  <h3 className={styles.sectionTitle}>Ölçüm grafiği</h3>
+                  <h3 className={styles.sectionTitle}>{t('Ölçüm grafiği')}</h3>
                   <MeasurementChart series={series} />
                 </>
               ) : null}
 
               <div className={styles.sectionHead}>
-                <h3 className={styles.sectionTitle}>Zaman çizelgesi</h3>
+                <h3 className={styles.sectionTitle}>{t('Zaman çizelgesi')}</h3>
                 <button
                   type="button"
                   className={styles.smallButton}
                   onClick={() =>
                     downloadCsv(
                       `izleer-${safeFilePart(selectedAsset.name)}-kayitlar`,
-                      entriesCsv(archive, selectedAsset.id),
+                      entriesCsv(archive, {
+                        assetId: selectedAsset.id,
+                        labels: csvLabels,
+                        typeLabel,
+                      }),
                     )
                   }
                 >
-                  CSV indir
+                  {t('CSV indir')}
                 </button>
               </div>
               {selectedEntries.length === 0 ? (
-                <p className={styles.empty}>Bu varlıkta kayıt yok.</p>
+                <p className={styles.empty}>{t('Bu varlıkta kayıt yok.')}</p>
               ) : (
                 <ol className={styles.timeline}>
                   {selectedEntries.map((entry) => {
-                    const measurement = entryMeasurement(entry);
+                    const measurement = entryMeasurement(entry, locale);
                     return (
                       <li key={entry.id} className={styles.timelineItem}>
                         <div className={styles.timelineHead}>
                           <span className={styles.entryType}>{typeLabel(entry.type)}</span>
                           <time className={styles.entryDate} dateTime={entry.occurredAt}>
-                            {formatDate(entry.occurredAt)}
+                            {formatDate(entry.occurredAt, locale)}
                           </time>
                         </div>
                         <p className={styles.entryTitle}>{entry.title}</p>
@@ -481,7 +563,9 @@ export function ArchiveImporter() {
                         {entry.note ? <p className={styles.entryNote}>{entry.note}</p> : null}
                         {entry.reminderAt && !entry.reminderDone ? (
                           <p className={styles.reminder}>
-                            Hatırlatma: {formatDate(entry.reminderAt)}
+                            {t('Hatırlatma: {date}', {
+                              date: formatDate(entry.reminderAt, locale),
+                            })}
                           </p>
                         ) : null}
                       </li>

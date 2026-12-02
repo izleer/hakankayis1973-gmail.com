@@ -13,7 +13,52 @@ import {
  *
  * Türkçe Excel varsayılan olarak noktalı virgül ayırıcı beklediği için `;`
  * kullanılır. Alanlar tırnak, satır sonu veya ayırıcı içeriyorsa kaçırılır.
+ * Başlıklar çağıran katmandan çevrilmiş olarak gelebilir; verilmezse Türkçe
+ * varsayılanlar kullanılır.
  */
+
+export interface CsvLabels {
+  asset: string;
+  category: string;
+  entryType: string;
+  title: string;
+  date: string;
+  measurement: string;
+  unit: string;
+  note: string;
+  location: string;
+  acquired: string;
+  status: string;
+  entryCount: string;
+  photoCount: string;
+  archived: string;
+  active: string;
+}
+
+export const DEFAULT_CSV_LABELS: CsvLabels = {
+  asset: 'Varlık',
+  category: 'Kategori',
+  entryType: 'Kayıt türü',
+  title: 'Başlık',
+  date: 'Tarih',
+  measurement: 'Ölçüm',
+  unit: 'Birim',
+  note: 'Not',
+  location: 'Konum',
+  acquired: 'Edinme tarihi',
+  status: 'Durum',
+  entryCount: 'Kayıt sayısı',
+  photoCount: 'Fotoğraf sayısı',
+  archived: 'Arşivde',
+  active: 'Etkin',
+};
+
+export interface CsvOptions {
+  assetId?: string;
+  labels?: Partial<CsvLabels>;
+  /** Kayıt türünü çeviren isteğe bağlı fonksiyon. */
+  typeLabel?: (type: string) => string;
+}
 
 function cell(value: unknown): string {
   const text = value === null || value === undefined ? '' : String(value);
@@ -24,7 +69,11 @@ function line(values: unknown[]): string {
   return values.map(cell).join(';');
 }
 
-function entryTypeLabel(type: string): string {
+function resolveLabels(overrides?: Partial<CsvLabels>): CsvLabels {
+  return { ...DEFAULT_CSV_LABELS, ...overrides };
+}
+
+function defaultTypeLabel(type: string): string {
   return entryTypeLabels[type as keyof typeof entryTypeLabels] ?? type;
 }
 
@@ -34,11 +83,22 @@ function assetScope(archive: ImportedArchive, assetId?: string): ImportedAsset[]
 }
 
 /** Varlık başına kayıtları kronolojik sırada döker. */
-export function entriesCsv(archive: ImportedArchive, assetId?: string): string {
+export function entriesCsv(archive: ImportedArchive, options: CsvOptions = {}): string {
+  const labels = resolveLabels(options.labels);
+  const typeLabel = options.typeLabel ?? defaultTypeLabel;
   const rows = [
-    line(['Varlık', 'Kategori', 'Kayıt türü', 'Başlık', 'Tarih', 'Ölçüm', 'Birim', 'Not']),
+    line([
+      labels.asset,
+      labels.category,
+      labels.entryType,
+      labels.title,
+      labels.date,
+      labels.measurement,
+      labels.unit,
+      labels.note,
+    ]),
   ];
-  for (const asset of assetScope(archive, assetId)) {
+  for (const asset of assetScope(archive, options.assetId)) {
     const category = typeName(archive, asset.typeSlug) ?? '';
     const entries = entriesForAsset(archive, asset.id).slice().reverse();
     for (const entry of entries) {
@@ -46,7 +106,7 @@ export function entriesCsv(archive: ImportedArchive, assetId?: string): string {
         line([
           asset.name,
           category,
-          entryTypeLabel(entry.type),
+          typeLabel(entry.type),
           entry.title,
           entry.occurredAt.slice(0, 10),
           entry.measurementValue ?? '',
@@ -60,16 +120,17 @@ export function entriesCsv(archive: ImportedArchive, assetId?: string): string {
 }
 
 /** Varlık özeti: konum, edinme, durum ve sayılar. */
-export function assetsCsv(archive: ImportedArchive): string {
+export function assetsCsv(archive: ImportedArchive, options: CsvOptions = {}): string {
+  const labels = resolveLabels(options.labels);
   const rows = [
     line([
-      'Varlık',
-      'Kategori',
-      'Konum',
-      'Edinme tarihi',
-      'Durum',
-      'Kayıt sayısı',
-      'Fotoğraf sayısı',
+      labels.asset,
+      labels.category,
+      labels.location,
+      labels.acquired,
+      labels.status,
+      labels.entryCount,
+      labels.photoCount,
     ]),
   ];
   for (const asset of assetScope(archive)) {
@@ -79,7 +140,7 @@ export function assetsCsv(archive: ImportedArchive): string {
         typeName(archive, asset.typeSlug) ?? '',
         asset.location ?? '',
         asset.acquiredOn ?? '',
-        asset.status === 'archived' ? 'Arşivde' : 'Etkin',
+        asset.status === 'archived' ? labels.archived : labels.active,
         entriesForAsset(archive, asset.id).length,
         mediaForAsset(archive, asset.id).length,
       ]),

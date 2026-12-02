@@ -148,6 +148,72 @@ const common = {
 
   // Yedek görüntüleyici
   'Yedeğimi görüntüle': 'Meine Sicherung ansehen',
+  'Yedeği görüntüle': 'Sicherung ansehen',
+  'izleer .izleer yedeğinizi hesap açmadan, dosyayı sunucuya yüklemeden tarayıcınızda görüntüleyin.':
+    'Zeige deine izleer-.izleer-Sicherung im Browser an, ohne Konto und ohne die Datei auf einen Server hochzuladen.',
+  'Sayfa bağlantıları': 'Seitenlinks',
+  'Yerel görüntüleyici': 'Lokale Ansicht',
+  'Yedeğinizi tarayıcıda açın': 'Öffne deine Sicherung im Browser',
+  '`.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya yüklenmez ve hesap açmanız gerekmez.':
+    'Wähle deine `.izleer`-Datei, um deine Objekte, Einträge und Fotos schreibgeschützt anzusehen. Die Datei verlässt dein Gerät nicht, wird auf keinen Server hochgeladen und du brauchst kein Konto.',
+  'Yedek okunuyor…': 'Sicherung wird gelesen…',
+  'Yedek dosyası seç': 'Sicherungsdatei wählen',
+  'Yedek açılamadı.': 'Die Sicherung konnte nicht geöffnet werden.',
+  'Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.':
+    'Die Sicherung wird im Bereich „Daten- und Transferzentrum“ der izleer-App erstellt.',
+  'Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.':
+    'Zum Ansehen ist kein Internet nötig; die Seite läuft vollständig auf deinem Gerät.',
+  'Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.':
+    'Dieser Bildschirm ändert deine Daten nicht; Bearbeiten und Wiederherstellen erfolgen in der App.',
+  'Salt okunur görüntüleme': 'Schreibgeschützte Ansicht',
+  'izleer yedeği': 'izleer-Sicherung',
+  'uygulama {version}': 'App {version}',
+  'Kayıtlar (CSV)': 'Einträge (CSV)',
+  'Varlıklar (CSV)': 'Objekte (CSV)',
+  Yazdır: 'Drucken',
+  'Başka yedek aç': 'Andere Sicherung öffnen',
+  'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
+    'Diese Seite entpackt die Sicherung nur auf deinem Gerät. Es wird keine Datei hochgeladen, ein Konto ist nicht nötig.',
+  'Yedek özeti': 'Sicherungsübersicht',
+  'Bu yedekte görüntülenecek varlık yok.': 'Diese Sicherung enthält keine Objekte zum Anzeigen.',
+  'Tür yok': 'Kein Typ',
+  'Tür seçilmedi': 'Kein Typ ausgewählt',
+  'Edinme: {date}': 'Erworben: {date}',
+  'Edinme tarihi': 'Erwerbsdatum',
+  Arşivde: 'Archiviert',
+  'Konum ve edinme tarihi yok': 'Kein Ort und kein Erwerbsdatum',
+  'Bu varlıkta fotoğraf yok.': 'Dieses Objekt hat keine Fotos.',
+  '{name} fotoğrafı': 'Foto von {name}',
+  'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
+    'Die ersten {shown} Fotos werden angezeigt ({total} insgesamt).',
+  'Ölçüm grafiği': 'Messdiagramm',
+  'Zaman çizelgesi': 'Zeitleiste',
+  'CSV indir': 'CSV herunterladen',
+  'Bu varlıkta kayıt yok.': 'Dieses Objekt hat keine Einträge.',
+  'Hatırlatma: {date}': 'Erinnerung: {date}',
+  '{unit} ölçümleri': 'Messungen in {unit}',
+  'En düşük {min}{unit} · En yüksek {max}{unit}':
+    'Niedrigster {min}{unit} · Höchster {max}{unit}',
+  'Kayıt türü': 'Eintragstyp',
+  Birim: 'Einheit',
+  'Kayıt sayısı': 'Anzahl Einträge',
+  'Fotoğraf sayısı': 'Anzahl Fotos',
+  Etkin: 'Aktiv',
+  'Bu dosya bir izleer yedeği değil.': 'Diese Datei ist keine izleer-Sicherung.',
+  'Yedek formatı desteklenmiyor (sürüm {version}).':
+    'Nicht unterstütztes Sicherungsformat (Version {version}).',
+  'Yedek manifestosu okunamadı.': 'Das Sicherungsmanifest konnte nicht gelesen werden.',
+  'Yedek bozuk veya eksik görünüyor.':
+    'Die Sicherung scheint beschädigt oder unvollständig zu sein.',
+  'Arşiv anlık görüntüsü okunamadı veya desteklenmiyor.':
+    'Der Archiv-Schnappschuss konnte nicht gelesen werden oder wird nicht unterstützt.',
+  'Yedek okunamadı.': 'Die Sicherung konnte nicht gelesen werden.',
+  'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.':
+    'Diese Sicherung ist zu groß für die Browser-Ansicht (maximal 1 GB). Um das Fotoarchiv auf einen Computer zu übertragen, nutze das Foto-ZIP in der App.',
+  'Yedek manifestosu (manifest.json) bulunamadı.':
+    'Sicherungsmanifest (manifest.json) nicht gefunden.',
+  'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.':
+    'Diese Sicherung enthält nicht den Archiv-Schnappschuss, den die Web-Ansicht liest. Bitte erstelle mit der aktuellen Version der izleer-App eine neue Sicherung.',
 } as const;
 
 export default common;

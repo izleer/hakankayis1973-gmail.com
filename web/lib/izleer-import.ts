@@ -8,6 +8,29 @@
 
 export const ARCHIVE_SNAPSHOT_PATH = 'metadata/arsiv.json';
 
+/**
+ * Yedek doğrulama hatası.
+ *
+ * Mesaj yerine kod taşır; arayüz aynı hatayı kullanıcının diline çevirir.
+ * Böylece doğrulama katmanı sunum metninden bağımsız kalır.
+ */
+export type ArchiveErrorCode =
+  | 'manifest-unreadable'
+  | 'not-backup'
+  | 'unsupported-backup-version'
+  | 'malformed-record'
+  | 'snapshot-unreadable';
+
+export class ArchiveImportError extends Error {
+  constructor(
+    public readonly code: ArchiveErrorCode,
+    public readonly detail?: string,
+  ) {
+    super(detail ? `${code}: ${detail}` : code);
+    this.name = 'ArchiveImportError';
+  }
+}
+
 export interface BackupManifestInfo {
   format: 'izleer-backup';
   formatVersion: number;
@@ -100,7 +123,7 @@ function text(value: unknown): string | null {
 
 function requiredText(value: unknown, field: string): string {
   const result = text(value);
-  if (!result) throw new Error(`Yedekte eksik alan: ${field}`);
+  if (!result) throw new ArchiveImportError('malformed-record', field);
   return result;
 }
 
@@ -113,20 +136,20 @@ function numberOr(value: unknown, fallback: number): number {
 }
 
 function array(value: unknown, field: string): unknown[] {
-  if (!Array.isArray(value)) throw new Error(`Yedekte eksik dizi: ${field}`);
+  if (!Array.isArray(value)) throw new ArchiveImportError('malformed-record', field);
   return value;
 }
 
 /** Yedeğin manifestosunu doğrular. */
 export function parseManifest(raw: unknown): BackupManifestInfo {
   const data = record(raw);
-  if (!data) throw new Error('manifest.json okunamadı.');
+  if (!data) throw new ArchiveImportError('manifest-unreadable');
   if (data.format !== 'izleer-backup') {
-    throw new Error('Bu dosya bir izleer yedeği değil.');
+    throw new ArchiveImportError('not-backup');
   }
   const formatVersion = numberOr(data.formatVersion, 0);
   if (formatVersion < 1 || formatVersion > 1) {
-    throw new Error(`Yedek formatı desteklenmiyor (sürüm ${String(data.formatVersion)}).`);
+    throw new ArchiveImportError('unsupported-backup-version', String(data.formatVersion));
   }
   const counts = record(data.counts) ?? {};
   const device = record(data.device) ?? {};
@@ -152,7 +175,7 @@ export function parseManifest(raw: unknown): BackupManifestInfo {
 
 function parseType(raw: unknown): ImportedType {
   const data = record(raw);
-  if (!data) throw new Error('Geçersiz kategori kaydı.');
+  if (!data) throw new ArchiveImportError('malformed-record', 'assetTypes');
   return {
     slug: requiredText(data.slug, 'assetTypes.slug'),
     name: requiredText(data.name, 'assetTypes.name'),
@@ -163,7 +186,7 @@ function parseType(raw: unknown): ImportedType {
 
 function parseAsset(raw: unknown): ImportedAsset {
   const data = record(raw);
-  if (!data) throw new Error('Geçersiz varlık kaydı.');
+  if (!data) throw new ArchiveImportError('malformed-record', 'assets');
   return {
     id: requiredText(data.id, 'assets.id'),
     name: requiredText(data.name, 'assets.name'),
@@ -182,7 +205,7 @@ function parseAsset(raw: unknown): ImportedAsset {
 
 function parseEntry(raw: unknown): ImportedEntry {
   const data = record(raw);
-  if (!data) throw new Error('Geçersiz kayıt.');
+  if (!data) throw new ArchiveImportError('malformed-record', 'entries');
   return {
     id: requiredText(data.id, 'entries.id'),
     assetId: requiredText(data.assetId, 'entries.assetId'),
@@ -203,7 +226,7 @@ function parseEntry(raw: unknown): ImportedEntry {
 
 function parseMedia(raw: unknown): ImportedMedia {
   const data = record(raw);
-  if (!data) throw new Error('Geçersiz medya kaydı.');
+  if (!data) throw new ArchiveImportError('malformed-record', 'media');
   return {
     id: requiredText(data.id, 'media.id'),
     assetId: requiredText(data.assetId, 'media.assetId'),
@@ -222,13 +245,13 @@ function parseMedia(raw: unknown): ImportedMedia {
 /** `metadata/arsiv.json` içeriğini doğrular. */
 export function parseArchiveSnapshot(raw: unknown): ImportedArchive {
   const data = record(raw);
-  if (!data) throw new Error('Arşiv anlık görüntüsü okunamadı.');
+  if (!data) throw new ArchiveImportError('snapshot-unreadable');
   if (data.format !== 'izleer-archive') {
-    throw new Error('Arşiv anlık görüntüsü tanınmadı.');
+    throw new ArchiveImportError('snapshot-unreadable', 'format');
   }
   const formatVersion = numberOr(data.formatVersion, 0);
   if (formatVersion !== 1) {
-    throw new Error(`Arşiv anlık görüntüsü sürümü desteklenmiyor (${formatVersion}).`);
+    throw new ArchiveImportError('snapshot-unreadable', 'version');
   }
   const assetTypes = array(data.assetTypes, 'assetTypes').map(parseType);
   const assets = array(data.assets, 'assets').map(parseAsset);

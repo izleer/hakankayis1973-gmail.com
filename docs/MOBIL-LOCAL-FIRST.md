@@ -457,8 +457,13 @@ yapılır. Tarayıcı
 görüntüleyici en fazla 1 GB'lık yedeği açar; daha büyük arşivler için mobil
 uygulamadaki fotoğraf ZIP'i kullanılmalıdır. Görüntüleyici
 `metadata/arsiv.json` içeren yedekleri okur; bu dosyayı içermeyen eski
-yedekler için güncel uygulamayla yeni yedek alınması istenir. Sayfa metinleri
-şimdilik yalnızca Türkçedir.
+yedekler için güncel uygulamayla yeni yedek alınması istenir.
+
+Sayfa arayüzü sitenin dört dilini (`tr`, `en`, `de`, `fr`, `es`) izler; dil
+`vh_locale` çerezinden gelir. Doğrulama hataları, tarih/sayı/bayt biçimleri,
+ölçüm grafiği etiketleri ve CSV başlıkları da seçilen dilde üretilir. Yedekteki
+kullanıcı verisi (varlık adları, notlar, yedek etiketi) doğal olarak olduğu
+gibi kalır ve çevrilmez.
 
 ---
 
@@ -867,8 +872,9 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
 - **Web görüntüleyici salt okunur ve yeni yedeklere bağlı.** `/ice-aktar`
   düzenleme/geri yükleme yapmaz, en fazla 1 GB yedek açar ve
   `metadata/arsiv.json` içermeyen eski yedekleri açamaz; bu durumda yeni yedek
-  istenir. Görüntüleme, yazdırma ve CSV indirme vardır; sayfa metinleri şimdilik
-  Türkçedir.
+  istenir. Görüntüleme, yazdırma ve CSV indirme vardır. Arayüz site dillerini
+  (`tr`, `en`, `de`, `fr`, `es`) izler; yedek içindeki kullanıcı metinleri
+  çevrilmez.
 - **EXIF politikası yok.** Orijinal dosyalar korunur; GPS temizleme seçeneği
   ileridedir.
 
@@ -910,6 +916,10 @@ npm.cmd run android
       doğrulandı; Türkçe karakterler ve ölçüm alanları doğru.
 - [x] Ölçüm grafiği gerçek tarayıcıda üç noktalı sentetik arşivle doğrulandı;
       tek grafik çizildi ve CSV ile aynı üç ölçümü gösterdi, konsol hatası yok.
+- [x] `/ice-aktar` arayüzü `en`, `de`, `fr`, `es` dillerinde Chromium'da
+      doğrulandı: başlıklar, düğmeler, ölçüm grafiği, zaman çizelgesi, bozuk
+      yedek/eski yedek hataları ve CSV başlıkları seçilen dilde; Türkçe arayüz
+      metni sızmıyor, konsol hatası yok.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
@@ -931,9 +941,8 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 4 (kalan):** Web görüntüleyicide düzenleme, rapor dışa aktarma
-   (PDF/CSV) ve gelişmiş fotoğraf karşılaştırma; sayfa metinlerini diğer
-   dillere çevirme.
+2. **Aşama 4 (kalan):** Web görüntüleyicide tam arşiv yazdırma/PDF raporu ve
+   gelişmiş fotoğraf karşılaştırma. Arayüz yerelleştirmesi tamamlandı.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
 4. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı

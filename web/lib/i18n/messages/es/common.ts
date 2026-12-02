@@ -146,6 +146,70 @@ const common = {
 
   // Yedek görüntüleyici
   'Yedeğimi görüntüle': 'Ver mi copia de seguridad',
+  'Yedeği görüntüle': 'Ver copia de seguridad',
+  'izleer .izleer yedeğinizi hesap açmadan, dosyayı sunucuya yüklemeden tarayıcınızda görüntüleyin.':
+    'Ve tu copia de seguridad izleer .izleer en el navegador sin crear una cuenta ni subir el archivo a un servidor.',
+  'Sayfa bağlantıları': 'Enlaces de la página',
+  'Yerel görüntüleyici': 'Visor local',
+  'Yedeğinizi tarayıcıda açın': 'Abre tu copia de seguridad en el navegador',
+  '`.izleer` dosyanızı seçin; varlıklarınızı, kayıtlarınızı ve fotoğraflarınızı salt okunur olarak görüntüleyin. Dosya cihazınızdan çıkmaz, hiçbir sunucuya yüklenmez ve hesap açmanız gerekmez.':
+    'Elige tu archivo `.izleer` para ver tus objetos, entradas y fotos en modo de solo lectura. El archivo no sale de tu dispositivo, no se sube a ningún servidor y no necesitas una cuenta.',
+  'Yedek okunuyor…': 'Leyendo la copia de seguridad…',
+  'Yedek dosyası seç': 'Elegir archivo de copia',
+  'Yedek açılamadı.': 'No se pudo abrir la copia de seguridad.',
+  'Yedek, izleer mobil uygulamasının “Veri ve Aktarım Merkezi” bölümünden alınır.':
+    'La copia de seguridad se crea en la sección «Centro de datos y transferencia» de la aplicación móvil izleer.',
+  'Görüntüleme için internet gerekmez; sayfa tamamen cihazınızda çalışır.':
+    'No hace falta internet para verla; la página funciona por completo en tu dispositivo.',
+  'Bu ekran verinizi değiştirmez; düzenleme ve geri yükleme mobil uygulamada yapılır.':
+    'Esta pantalla no modifica tus datos; la edición y la restauración se hacen en la aplicación móvil.',
+  'Salt okunur görüntüleme': 'Vista de solo lectura',
+  'izleer yedeği': 'Copia de seguridad de izleer',
+  'uygulama {version}': 'aplicación {version}',
+  'Kayıtlar (CSV)': 'Entradas (CSV)',
+  'Varlıklar (CSV)': 'Objetos (CSV)',
+  Yazdır: 'Imprimir',
+  'Başka yedek aç': 'Abrir otra copia',
+  'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
+    'Esta página descomprime la copia solo en tu dispositivo. No se sube ningún archivo y no hace falta cuenta.',
+  'Yedek özeti': 'Resumen de la copia',
+  'Bu yedekte görüntülenecek varlık yok.': 'Esta copia no tiene objetos que mostrar.',
+  'Tür yok': 'Sin tipo',
+  'Tür seçilmedi': 'Sin tipo seleccionado',
+  'Edinme: {date}': 'Adquirido: {date}',
+  'Edinme tarihi': 'Fecha de adquisición',
+  Arşivde: 'Archivado',
+  'Konum ve edinme tarihi yok': 'Sin ubicación ni fecha de adquisición',
+  'Bu varlıkta fotoğraf yok.': 'Este objeto no tiene fotos.',
+  '{name} fotoğrafı': 'Foto de {name}',
+  'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
+    'Se muestran las primeras {shown} fotos ({total} en total).',
+  'Ölçüm grafiği': 'Gráfico de mediciones',
+  'Zaman çizelgesi': 'Cronología',
+  'CSV indir': 'Descargar CSV',
+  'Bu varlıkta kayıt yok.': 'Este objeto no tiene entradas.',
+  'Hatırlatma: {date}': 'Recordatorio: {date}',
+  '{unit} ölçümleri': 'Mediciones en {unit}',
+  'En düşük {min}{unit} · En yüksek {max}{unit}': 'Mínimo {min}{unit} · Máximo {max}{unit}',
+  'Kayıt türü': 'Tipo de entrada',
+  Birim: 'Unidad',
+  'Kayıt sayısı': 'Número de entradas',
+  'Fotoğraf sayısı': 'Número de fotos',
+  Etkin: 'Activo',
+  'Bu dosya bir izleer yedeği değil.': 'Este archivo no es una copia de seguridad de izleer.',
+  'Yedek formatı desteklenmiyor (sürüm {version}).':
+    'Formato de copia no compatible (versión {version}).',
+  'Yedek manifestosu okunamadı.': 'No se pudo leer el manifiesto de la copia.',
+  'Yedek bozuk veya eksik görünüyor.': 'La copia parece dañada o incompleta.',
+  'Arşiv anlık görüntüsü okunamadı veya desteklenmiyor.':
+    'No se pudo leer la instantánea del archivo o no es compatible.',
+  'Yedek okunamadı.': 'No se pudo leer la copia de seguridad.',
+  'Bu yedek tarayıcı görüntüleyici için çok büyük (en fazla 1 GB). Fotoğraf arşivini bilgisayara aktarmak için mobil uygulamadaki fotoğraf ZIP’ini kullanın.':
+    'Esta copia es demasiado grande para el visor del navegador (1 GB como máximo). Para pasar el archivo de fotos a un ordenador, usa el ZIP de fotos de la aplicación móvil.',
+  'Yedek manifestosu (manifest.json) bulunamadı.':
+    'No se encontró el manifiesto de la copia (manifest.json).',
+  'Bu yedek, web görüntüleyicinin okuduğu arşiv anlık görüntüsünü içermiyor. Lütfen izleer mobil uygulamasının güncel sürümüyle yeni bir yedek alın.':
+    'Esta copia no contiene la instantánea del archivo que lee el visor web. Crea una nueva copia con la versión actual de la aplicación móvil izleer.',
 } as const;
 
 export default common;
