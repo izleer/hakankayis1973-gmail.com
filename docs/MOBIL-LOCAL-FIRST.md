@@ -451,6 +451,14 @@ yeniye sıralanır; en az iki nokta olan her birim için SVG çizgi grafiği ve 
 düşük/en yüksek değerler gösterilir. Tek ölçümlü birimler yalnızca zaman
 çizelgesinde kalır.
 
+Yazdırma: “Tüm arşivi yazdır” tarayıcıda bir rapor önizlemesi açar. Rapor tüm
+varlıkları, açıklamaları, ölçüm grafiklerini, zaman çizelgelerini ve
+fotoğrafları içerir; her varlık yeni sayfada başlar. Fotoğraf bütçesi varlık
+sayısına göre paylaştırılır (varlık başına en fazla 6, toplam en fazla 120).
+Önizleme fotoğrafları hazırlanana kadar yazdırma düğmesi kilitlidir. Rapor
+tarayıcının yazdır/PDF akışıyla kâğıda veya PDF'e alınır; ayrı bir sunucu
+PDF üretimi yoktur.
+
 Sınırlar: yalnızca salt okunur görüntüleme, yazdırma, ölçüm grafiği ve CSV
 indirme vardır; düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada
 yapılır. Tarayıcı
@@ -872,9 +880,11 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
 - **Web görüntüleyici salt okunur ve yeni yedeklere bağlı.** `/ice-aktar`
   düzenleme/geri yükleme yapmaz, en fazla 1 GB yedek açar ve
   `metadata/arsiv.json` içermeyen eski yedekleri açamaz; bu durumda yeni yedek
-  istenir. Görüntüleme, yazdırma ve CSV indirme vardır. Arayüz site dillerini
-  (`tr`, `en`, `de`, `fr`, `es`) izler; yedek içindeki kullanıcı metinleri
-  çevrilmez.
+  istenir. Görüntüleme, yazdırma ve CSV indirme vardır. Yazdırma raporu tüm
+  varlıkları kapsar ancak fotoğraflar varlık başına en fazla 6, toplam en fazla
+  120 tanedir; tam fotoğraf arşivi için mobil uygulamadaki fotoğraf ZIP'i
+  kullanılmalıdır. Arayüz site dillerini (`tr`, `en`, `de`, `fr`, `es`) izler;
+  yedek içindeki kullanıcı metinleri çevrilmez.
 - **EXIF politikası yok.** Orijinal dosyalar korunur; GPS temizleme seçeneği
   ileridedir.
 
@@ -920,6 +930,10 @@ npm.cmd run android
       doğrulandı: başlıklar, düğmeler, ölçüm grafiği, zaman çizelgesi, bozuk
       yedek/eski yedek hataları ve CSV başlıkları seçilen dilde; Türkçe arayüz
       metni sızmıyor, konsol hatası yok.
+- [x] Tüm arşiv yazdırma raporu iki varlıklı sentetik yedekle dört dilde
+      doğrulandı: iki varlık, 6 kayıt, 3 fotoğraf ve 1 grafik rapora girdi;
+      ikinci varlık yazdırmada yeni sayfada başlıyor, araç çubuğu ve site
+      başlığı yazdırmada gizleniyor, `window.print` çağrısı doğrulandı.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
@@ -941,8 +955,9 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 4 (kalan):** Web görüntüleyicide tam arşiv yazdırma/PDF raporu ve
-   gelişmiş fotoğraf karşılaştırma. Arayüz yerelleştirmesi tamamlandı.
+2. **Aşama 4 (kalan):** Web görüntüleyicide gelişmiş fotoğraf karşılaştırma ve
+   isteğe bağlı özel PDF düzeni. Tam arşiv yazdırma raporu ve arayüz
+   yerelleştirmesi tamamlandı.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
 4. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı

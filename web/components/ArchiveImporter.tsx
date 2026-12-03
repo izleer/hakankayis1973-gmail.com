@@ -14,6 +14,8 @@ import {
   parseManifest,
   typeName,
   visibleAssets,
+  type BackupManifestInfo,
+  type ImportedArchive,
   type ImportedAsset,
   type ImportedEntry,
   type ImportedMedia,
@@ -29,6 +31,10 @@ import styles from './ArchiveImporter.module.css';
 
 const MAX_PHOTOS = 80;
 const MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024;
+/** Yazdırma raporunda varlık başına gösterilecek en fazla fotoğraf. */
+const PRINT_PHOTOS_PER_ASSET = 6;
+/** Raporun belleği şişirmemesi için toplam fotoğraf bütçesi. */
+const MAX_PRINT_PHOTOS = 120;
 
 type Status = 'idle' | 'reading' | 'ready' | 'error';
 
@@ -60,6 +66,16 @@ function entryMeasurement(entry: ImportedEntry, locale: Locale): string | null {
   if (entry.measurementValue === null) return null;
   const unit = entry.measurementUnit ? ` ${entry.measurementUnit}` : '';
   return `${formatNumber(entry.measurementValue, locale)}${unit}`;
+}
+
+function entryTypeLabel(type: string, t: TFunction): string {
+  return t(entryTypeLabels[type as keyof typeof entryTypeLabels] ?? type);
+}
+
+/** Rapor fotoğraf bütçesini varlık sayısına göre paylaştırır. */
+function printPhotoLimit(assetCount: number): number {
+  const share = Math.floor(MAX_PRINT_PHOTOS / Math.max(1, assetCount));
+  return Math.max(1, Math.min(PRINT_PHOTOS_PER_ASSET, share));
 }
 
 function downloadCsv(prefix: string, text: string): void {
@@ -150,6 +166,186 @@ function MeasurementChart({ series }: { series: MeasurementSeries[] }) {
   );
 }
 
+function EntryTimeline({ entries }: { entries: ImportedEntry[] }) {
+  const t = useT();
+  const { locale } = useI18n();
+
+  if (entries.length === 0) {
+    return <p className={styles.empty}>{t('Bu varlıkta kayıt yok.')}</p>;
+  }
+
+  return (
+    <ol className={styles.timeline}>
+      {entries.map((entry) => {
+        const measurement = entryMeasurement(entry, locale);
+        return (
+          <li key={entry.id} className={styles.timelineItem}>
+            <div className={styles.timelineHead}>
+              <span className={styles.entryType}>{entryTypeLabel(entry.type, t)}</span>
+              <time className={styles.entryDate} dateTime={entry.occurredAt}>
+                {formatDate(entry.occurredAt, locale)}
+              </time>
+            </div>
+            <p className={styles.entryTitle}>{entry.title}</p>
+            {measurement ? <p className={styles.measurement}>{measurement}</p> : null}
+            {entry.note ? <p className={styles.entryNote}>{entry.note}</p> : null}
+            {entry.reminderAt && !entry.reminderDone ? (
+              <p className={styles.reminder}>
+                {t('Hatırlatma: {date}', {
+                  date: formatDate(entry.reminderAt, locale),
+                })}
+              </p>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ArchivePrintReport({
+  manifest,
+  archive,
+  fileName,
+  photoUrls,
+  photosLoading,
+}: {
+  manifest: BackupManifestInfo;
+  archive: ImportedArchive;
+  fileName: string | null;
+  photoUrls: Record<string, string>;
+  photosLoading: boolean;
+}) {
+  const t = useT();
+  const { locale } = useI18n();
+  const assets = visibleAssets(archive);
+  const perAssetLimit = printPhotoLimit(assets.length);
+  const generatedAt = formatDate(new Date().toISOString(), locale);
+
+  return (
+    <article className={styles.printReport} aria-labelledby="yazdirma-raporu-baslik">
+      <header className={styles.printReportHeader}>
+        <p className={styles.eyebrow}>{t('Yazdırma raporu')}</p>
+        <h1 id="yazdirma-raporu-baslik" className={styles.viewerTitle}>
+          {manifest.label || t('izleer yedeği')}
+        </h1>
+        <p className={styles.meta}>
+          {fileName ? `${fileName} · ` : ''}
+          {formatDate(manifest.createdAt, locale)} ·{' '}
+          {t('uygulama {version}', { version: manifest.appVersion })}
+        </p>
+        <div className={styles.printStats}>
+          <span>
+            <strong>{formatNumber(assets.length, locale)}</strong> {t('Varlık')}
+          </span>
+          <span>
+            <strong>{formatNumber(archive.counts.entries, locale)}</strong> {t('Kayıt')}
+          </span>
+          <span>
+            <strong>{formatNumber(archive.counts.media, locale)}</strong> {t('Fotoğraf')}
+          </span>
+          <span>
+            <strong>{formatNumber(archive.counts.types, locale)}</strong> {t('Kategori')}
+          </span>
+        </div>
+        <p className={styles.printNote}>
+          {t(
+            'Rapor, yedekteki tüm varlıkları ve kayıtları içerir. Fotoğraflar varlık başına en fazla {count}, toplam en fazla {total} tanedir.',
+            { count: perAssetLimit, total: MAX_PRINT_PHOTOS },
+          )}
+        </p>
+      </header>
+
+      {assets.length === 0 ? (
+        <p className={styles.empty}>{t('Bu yedekte görüntülenecek varlık yok.')}</p>
+      ) : (
+        assets.map((asset) => {
+          const entries = entriesForAsset(archive, asset.id);
+          const media = mediaForAsset(archive, asset.id);
+          const series = measurementSeries(entries);
+          const photos = media.slice(0, perAssetLimit).filter((item) => photoUrls[item.id]);
+          const meta =
+            [
+              asset.location,
+              asset.acquiredOn
+                ? t('Edinme: {date}', {
+                    date: formatDate(asset.acquiredOn, locale),
+                  })
+                : null,
+              asset.status === 'archived' ? t('Arşivde') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ') || t('Konum ve edinme tarihi yok');
+
+          return (
+            <section key={asset.id} className={styles.printAsset}>
+              <header className={styles.printAssetHeader}>
+                <p className={styles.detailType}>
+                  {typeName(archive, asset.typeSlug) ?? t('Tür seçilmedi')}
+                </p>
+                <h2 className={styles.detailTitle}>{asset.name}</h2>
+                <p className={styles.meta}>{meta}</p>
+                {asset.description ? (
+                  <p className={styles.description}>{asset.description}</p>
+                ) : null}
+              </header>
+
+              <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
+              {media.length === 0 ? (
+                <p className={styles.empty}>{t('Bu varlıkta fotoğraf yok.')}</p>
+              ) : (
+                <>
+                  {photos.length > 0 ? (
+                    <div className={styles.photoGrid}>
+                      {photos.map((item) => (
+                        <figure key={item.id} className={styles.photo}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photoUrls[item.id]}
+                            alt={t('{name} fotoğrafı', { name: asset.name })}
+                          />
+                          <figcaption>{formatBytes(item.bytes, locale)}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  ) : photosLoading ? (
+                    <p className={styles.empty}>{t('Fotoğraflar hazırlanıyor…')}</p>
+                  ) : null}
+                  {media.length > perAssetLimit ? (
+                    <p className={styles.note}>
+                      {t('İlk {shown} fotoğraf gösteriliyor ({total} toplam).', {
+                        shown: perAssetLimit,
+                        total: media.length,
+                      })}
+                    </p>
+                  ) : null}
+                </>
+              )}
+
+              {series.length > 0 ? (
+                <>
+                  <h3 className={styles.sectionTitle}>{t('Ölçüm grafiği')}</h3>
+                  <MeasurementChart series={series} />
+                </>
+              ) : null}
+
+              <h3 className={styles.sectionTitle}>{t('Zaman çizelgesi')}</h3>
+              <EntryTimeline entries={entries} />
+            </section>
+          );
+        })
+      )}
+
+      <footer className={styles.printFooter}>
+        {t(
+          'Rapor {date} tarihinde tarayıcıda oluşturuldu; hiçbir veri sunucuya gönderilmedi.',
+          { date: generatedAt },
+        )}
+      </footer>
+    </article>
+  );
+}
+
 export function ArchiveImporter() {
   const t = useT();
   const { locale } = useI18n();
@@ -159,25 +355,38 @@ export function ArchiveImporter() {
   const [loaded, setLoaded] = useState<LoadedArchive | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportPhotoUrls, setReportPhotoUrls] = useState<Record<string, string>>({});
+  const [reportPhotosLoading, setReportPhotosLoading] = useState(false);
 
   const zipRef = useRef<JSZip | null>(null);
   const urlsRef = useRef<string[]>([]);
   const requestRef = useRef(0);
+  const reportUrlsRef = useRef<string[]>([]);
+  const reportRequestRef = useRef(0);
 
   const revokeUrls = useCallback(() => {
     for (const url of urlsRef.current) URL.revokeObjectURL(url);
     urlsRef.current = [];
   }, []);
 
+  const revokeReportUrls = useCallback(() => {
+    for (const url of reportUrlsRef.current) URL.revokeObjectURL(url);
+    reportUrlsRef.current = [];
+  }, []);
+
   useEffect(() => {
     return () => {
       revokeUrls();
+      revokeReportUrls();
       zipRef.current = null;
     };
-  }, [revokeUrls]);
+  }, [revokeUrls, revokeReportUrls]);
 
   const reset = useCallback(() => {
     revokeUrls();
+    revokeReportUrls();
+    reportRequestRef.current += 1;
     zipRef.current = null;
     setStatus('idle');
     setError(null);
@@ -185,7 +394,10 @@ export function ArchiveImporter() {
     setLoaded(null);
     setSelectedId(null);
     setPhotoUrls({});
-  }, [revokeUrls]);
+    setReportOpen(false);
+    setReportPhotoUrls({});
+    setReportPhotosLoading(false);
+  }, [revokeUrls, revokeReportUrls]);
 
   const assets = useMemo(
     () => (loaded ? visibleAssets(loaded.archive) : []),
@@ -237,15 +449,82 @@ export function ArchiveImporter() {
     if (status === 'ready') void loadPhotos(selectedAsset);
   }, [selectedAsset, status, loadPhotos]);
 
+  const loadReportPhotos = useCallback(async () => {
+    const zip = zipRef.current;
+    revokeReportUrls();
+    setReportPhotoUrls({});
+    if (!zip || !loaded) {
+      setReportPhotosLoading(false);
+      return;
+    }
+
+    const token = ++reportRequestRef.current;
+    setReportPhotosLoading(true);
+
+    const allAssets = visibleAssets(loaded.archive);
+    const perAsset = printPhotoLimit(allAssets.length);
+    const tasks: ImportedMedia[] = [];
+    for (const asset of allAssets) {
+      for (const item of mediaForAsset(loaded.archive, asset.id).slice(0, perAsset)) {
+        tasks.push(item);
+        if (tasks.length >= MAX_PRINT_PHOTOS) break;
+      }
+      if (tasks.length >= MAX_PRINT_PHOTOS) break;
+    }
+
+    const next: Record<string, string> = {};
+    await Promise.all(
+      tasks.map(async (item) => {
+        if (!isSafeMediaPath(item.relativePath)) return;
+        const entry = zip.file(mediaArchivePath(item.relativePath));
+        if (!entry) return;
+        try {
+          const blob = await entry.async('blob');
+          if (token !== reportRequestRef.current) return;
+          const url = URL.createObjectURL(blob);
+          reportUrlsRef.current.push(url);
+          next[item.id] = url;
+        } catch {
+          // Eksik bir fotoğraf yazdırma raporunu engellemez.
+        }
+      }),
+    );
+
+    if (token !== reportRequestRef.current) {
+      for (const url of Object.values(next)) URL.revokeObjectURL(url);
+      return;
+    }
+    setReportPhotoUrls(next);
+    setReportPhotosLoading(false);
+  }, [loaded, revokeReportUrls]);
+
+  const openReport = useCallback(() => {
+    setReportOpen(true);
+    void loadReportPhotos();
+  }, [loadReportPhotos]);
+
+  const closeReport = useCallback(() => {
+    reportRequestRef.current += 1;
+    revokeReportUrls();
+    setReportPhotoUrls({});
+    setReportPhotosLoading(false);
+    setReportOpen(false);
+  }, [revokeReportUrls]);
+
   const openFile = useCallback(
     async (file: File) => {
       revokeUrls();
+      revokeReportUrls();
+      reportRequestRef.current += 1;
       zipRef.current = null;
       setStatus('reading');
       setError(null);
       setLoaded(null);
       setSelectedId(null);
       setFileName(file.name);
+      setReportOpen(false);
+      setReportPhotoUrls({});
+      setReportPhotosLoading(false);
 
       try {
         if (file.size > MAX_ARCHIVE_BYTES) {
@@ -284,7 +563,7 @@ export function ArchiveImporter() {
         setError(describeArchiveError(caught, t));
       }
     },
-    [revokeUrls, t],
+    [revokeUrls, revokeReportUrls, t],
   );
 
   const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -344,6 +623,44 @@ export function ArchiveImporter() {
   }
 
   const { manifest, archive } = loaded;
+
+  if (reportOpen) {
+    return (
+      <div className={styles.reportPage}>
+        <div className={styles.reportToolbar}>
+          <div>
+            <p className={styles.eyebrow}>{t('Yazdırma raporu')}</p>
+            {reportPhotosLoading ? (
+              <p className={styles.meta}>{t('Fotoğraflar hazırlanıyor…')}</p>
+            ) : fileName ? (
+              <p className={styles.meta}>{fileName}</p>
+            ) : null}
+          </div>
+          <div className={styles.headerActions}>
+            <button type="button" className={styles.secondaryButton} onClick={closeReport}>
+              {t('Kapat')}
+            </button>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => window.print()}
+              disabled={reportPhotosLoading}
+              aria-busy={reportPhotosLoading}
+            >
+              {t('Yazdır')}
+            </button>
+          </div>
+        </div>
+        <ArchivePrintReport
+          manifest={manifest}
+          archive={archive}
+          fileName={fileName}
+          photoUrls={reportPhotoUrls}
+          photosLoading={reportPhotosLoading}
+        />
+      </div>
+    );
+  }
   const selectedEntries = selectedAsset ? entriesForAsset(archive, selectedAsset.id) : [];
   const selectedMedia = selectedAsset ? mediaForAsset(archive, selectedAsset.id) : [];
   const series = measurementSeries(selectedEntries);
@@ -395,8 +712,8 @@ export function ArchiveImporter() {
           >
             {t('Varlıklar (CSV)')}
           </button>
-          <button type="button" className={styles.secondaryButton} onClick={() => window.print()}>
-            {t('Yazdır')}
+          <button type="button" className={styles.secondaryButton} onClick={openReport}>
+            {t('Tüm arşivi yazdır')}
           </button>
           <button type="button" className={styles.secondaryButton} onClick={reset}>
             {t('Başka yedek aç')}
@@ -542,37 +859,7 @@ export function ArchiveImporter() {
                   {t('CSV indir')}
                 </button>
               </div>
-              {selectedEntries.length === 0 ? (
-                <p className={styles.empty}>{t('Bu varlıkta kayıt yok.')}</p>
-              ) : (
-                <ol className={styles.timeline}>
-                  {selectedEntries.map((entry) => {
-                    const measurement = entryMeasurement(entry, locale);
-                    return (
-                      <li key={entry.id} className={styles.timelineItem}>
-                        <div className={styles.timelineHead}>
-                          <span className={styles.entryType}>{typeLabel(entry.type)}</span>
-                          <time className={styles.entryDate} dateTime={entry.occurredAt}>
-                            {formatDate(entry.occurredAt, locale)}
-                          </time>
-                        </div>
-                        <p className={styles.entryTitle}>{entry.title}</p>
-                        {measurement ? (
-                          <p className={styles.measurement}>{measurement}</p>
-                        ) : null}
-                        {entry.note ? <p className={styles.entryNote}>{entry.note}</p> : null}
-                        {entry.reminderAt && !entry.reminderDone ? (
-                          <p className={styles.reminder}>
-                            {t('Hatırlatma: {date}', {
-                              date: formatDate(entry.reminderAt, locale),
-                            })}
-                          </p>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
+              <EntryTimeline entries={selectedEntries} />
             </article>
           ) : null}
         </div>

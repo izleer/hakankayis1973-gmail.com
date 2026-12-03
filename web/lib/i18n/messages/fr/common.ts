@@ -174,6 +174,13 @@ const common = {
   'Kayıtlar (CSV)': 'Entrées (CSV)',
   'Varlıklar (CSV)': 'Objets (CSV)',
   Yazdır: 'Imprimer',
+  'Tüm arşivi yazdır': 'Imprimer toute l’archive',
+  'Yazdırma raporu': 'Rapport d’impression',
+  'Fotoğraflar hazırlanıyor…': 'Préparation des photos…',
+  'Rapor, yedekteki tüm varlıkları ve kayıtları içerir. Fotoğraflar varlık başına en fazla {count}, toplam en fazla {total} tanedir.':
+    'Le rapport contient tous les objets et toutes les entrées de la sauvegarde. Les photos sont limitées à {count} par objet et {total} au total.',
+  'Rapor {date} tarihinde tarayıcıda oluşturuldu; hiçbir veri sunucuya gönderilmedi.':
+    'Rapport généré dans le navigateur le {date} ; aucune donnée n’a été envoyée à un serveur.',
   'Başka yedek aç': 'Ouvrir une autre sauvegarde',
   'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
     'Cette page décompresse la sauvegarde uniquement sur votre appareil. Aucun fichier n’est envoyé, aucun compte n’est nécessaire.',

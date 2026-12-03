@@ -173,6 +173,13 @@ const common = {
   'Kayıtlar (CSV)': 'Entries (CSV)',
   'Varlıklar (CSV)': 'Assets (CSV)',
   Yazdır: 'Print',
+  'Tüm arşivi yazdır': 'Print full archive',
+  'Yazdırma raporu': 'Print report',
+  'Fotoğraflar hazırlanıyor…': 'Preparing photos…',
+  'Rapor, yedekteki tüm varlıkları ve kayıtları içerir. Fotoğraflar varlık başına en fazla {count}, toplam en fazla {total} tanedir.':
+    'The report includes every asset and entry in the backup. Photos are limited to {count} per asset and {total} in total.',
+  'Rapor {date} tarihinde tarayıcıda oluşturuldu; hiçbir veri sunucuya gönderilmedi.':
+    'Report generated in the browser on {date}; no data was sent to a server.',
   'Başka yedek aç': 'Open another backup',
   'Bu sayfa yedeği yalnızca cihazınızda çözer. Hiçbir dosya yüklenmez, hesap gerekmez.':
     'This page unpacks the backup only on your device. No file is uploaded, no account is needed.',

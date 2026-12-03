@@ -18,7 +18,7 @@ export default async function ImportPage() {
   const t = await getT();
   return (
     <main>
-      <header className={styles.topBar}>
+      <header className={`${styles.topBar} no-print`}>
         <Link href="/" className={styles.brand}>
           izleer
         </Link>
