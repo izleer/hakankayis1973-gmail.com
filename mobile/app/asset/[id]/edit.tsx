@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Chip, Field, Loading, Notice, Screen, SectionTitle } from '@/components/ui';
+import { LocationField } from '@/components/location-field';
 import { getAsset, listAssetTypes, updateAsset } from '@/src/db/repo';
 import { parseLocalInput, toDateInput } from '@/src/lib/format';
 import { theme } from '@/src/theme';
@@ -92,7 +93,7 @@ export default function EditAssetScreen() {
           <>
             <Field label="Varlık adı *" value={name} onChangeText={setName} />
             <Field label="Açıklama" value={description} onChangeText={setDescription} multiline />
-            <Field label="Konum" value={location} onChangeText={setLocation} />
+            <LocationField value={location} onChangeText={setLocation} />
             <Field
               label="Edinme tarihi"
               value={acquired}

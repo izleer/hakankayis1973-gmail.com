@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { AppHeader, Button, Chip, Field, Loading, Notice, Screen, SectionTitle } from '@/components/ui';
+import { LocationField } from '@/components/location-field';
 import { createAsset, listAssetTypes } from '@/src/db/repo';
 import { parseLocalInput, todayInput } from '@/src/lib/format';
 import { theme } from '@/src/theme';
@@ -90,7 +91,7 @@ export default function NewAssetScreen() {
           placeholder="Kısa not, köken, özel bilgiler"
           multiline
         />
-        <Field label="Konum" value={location} onChangeText={setLocation} placeholder="Örn. Balkon, İzmir" />
+        <LocationField value={location} onChangeText={setLocation} />
         <Field
           label="Edinme tarihi"
           value={acquired}

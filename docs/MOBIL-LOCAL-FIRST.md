@@ -37,9 +37,9 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 |---|---|---|---|
 | Ana ekran | `app/(tabs)/index.tsx` | ✅ | Özet, yaklaşan hatırlatmalar, son kayıtlar, son yedek |
 | Varlıklar | `app/(tabs)/assets.tsx` | ✅ | Arama, tür filtresi, aktif/arşiv |
-| Varlık ekle | `app/asset/new.tsx` | ✅ | 25 tür, konum, edinme tarihi |
+| Varlık ekle | `app/asset/new.tsx` | ✅ | 25 tür, GPS/elle konum, edinme tarihi |
 | Varlık detay | `app/asset/[id]/index.tsx` | ✅ | Kapak, galeri, ölçüm gelişim grafiği, zaman çizelgesi, arşiv/sil |
-| Varlık düzenle | `app/asset/[id]/edit.tsx` | ✅ | |
+| Varlık düzenle | `app/asset/[id]/edit.tsx` | ✅ | GPS/elle konum |
 | Varlık fotoğrafları | `app/asset/[id]/photos.tsx` | ✅ | Galeri/kamera, kapak, sil |
 | Kayıt ekle/düzenle | `app/asset/[id]/entry.tsx`, `app/entry/[id]/edit.tsx` | ✅ | 9 kayıt türü, ölçüm, hatırlatma, fotoğraf |
 | Kayıt detay | `app/entry/[id]/index.tsx` | ✅ | Ölçüm, not, hatırlatma durumu |
@@ -69,6 +69,7 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | PDF HTML | `src/lib/reporthtml.ts` | Yazdırmaya hazır rapor HTML/CSS |
 | Ölçüm serisi | `src/lib/measurements.ts` | Birim gruplama, sıralama, min/max ve değişim |
 | Ölçüm grafiği | `components/measurement-chart.tsx` | View tabanlı çubuk grafik, yatay kaydırma |
+| Konum | `components/location-field.tsx`, `src/lib/geo.ts` | GPS izni, çevrimdışı koordinat biçimlendirme, elle giriş |
 
 ---
 
@@ -150,7 +151,7 @@ Koleksiyon ve sanat, Diğer.
 | `name` | TEXT | NOT NULL | Varlık adı |
 | `type_slug` | TEXT | NULL | `asset_types.slug` |
 | `description` | TEXT | NULL | Açıklama |
-| `location` | TEXT | NULL | Konum |
+| `location` | TEXT | NULL | Konum; serbest metin veya GPS koordinatı (`41.00824, 28.97836`) |
 | `acquired_on` | TEXT | NULL | ISO 8601 edinme tarihi |
 | `cover_path` | TEXT | NULL | `media/` göreli kapak yolu |
 | `visibility` | TEXT | NOT NULL, default `private` | `private`, `selected`, `friends`, `public` |
@@ -160,6 +161,13 @@ Koleksiyon ve sanat, Diğer.
 | `deleted_at` | TEXT | NULL | Yumuşak silme |
 
 İndeksler: `(status, updated_at DESC)`, `(type_slug)`.
+
+Konum alanı serbest metindir. Yeni/düzenle ekranındaki “GPS ile konum al”
+düğmesi ön plan konum izniyle koordinatı beş ondalıkla yazar. GPS alıcısı veri
+bağlantısı gerektirmez; uçak modunda da koordinat alınabilir. Adres çözümlemesi
+(ters geocode) yapılmadığı için çevrimdışıyken yalnızca koordinat kaydedilir;
+kullanıcı metni elle düzenleyebilir. Konum izni reddedilirse elle giriş korunur,
+konum servisleri kapalıysa uyarı gösterilir ve 20 saniyelik zaman aşımı uygulanır.
 
 ### 4.4. `entries`
 
@@ -805,6 +813,7 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 - `csv`: kaçış, ayırıcı, satır sonu.
 - `xlsx`: geçerli OOXML, paylaşılan dize/numara hücreleri.
 - `reporthtml`: HTML kaçışı, fotoğraf yerleşimi, rapor başlıkları.
+- `geo`: GPS koordinatı biçimlendirme, geçersiz değerler, ondalık sınırları.
 
 ### 10.2. Yedekleme ve aktarım (manuel)
 
@@ -847,6 +856,7 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 ### 10.5. Cihaz kontrol listesi
 
 - [ ] Uçak modunda varlık/kayıt/fotoğraf/rapor çalışıyor.
+- [ ] Uçak modunda GPS ile konum alınabiliyor; izin reddinde elle giriş çalışıyor.
 - [ ] Uygulama yeniden başlatıldığında veriler kalıcı.
 - [ ] Büyük fotoğraflarda bellek taşması yok.
 - [ ] Paylaşım ekranı PDF, CSV, XLSX, ZIP ve `.izleer` için açılıyor.
@@ -901,6 +911,9 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
   yedek içindeki kullanıcı metinleri çevrilmez.
 - **EXIF politikası yok.** Orijinal dosyalar korunur; GPS temizleme seçeneği
   ileridedir.
+- **GPS yalnızca ön planda ve koordinat olarak.** Konum alıcısı veri bağlantısı
+  gerektirmez; ancak ters geocode (adres) çevrimdışı yapılmaz ve arka plan konum
+  takibi yoktur. Kapalı alanda ilk GPS düzeltmesi gecikebilir.
 
 ---
 

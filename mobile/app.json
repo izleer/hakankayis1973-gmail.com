@@ -47,7 +47,13 @@
           "cameraPermission": "izleer, varlık fotoğrafı çekmek için kamerayı kullanır."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "izleer, bir varlığın konumunu GPS ile kaydetmek için konumunuza erişir. Konum yalnızca cihazınızda saklanır."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
