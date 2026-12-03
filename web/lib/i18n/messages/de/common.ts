@@ -190,6 +190,18 @@ const common = {
   Arşivde: 'Archiviert',
   'Konum ve edinme tarihi yok': 'Kein Ort und kein Erwerbsdatum',
   'Bu varlıkta fotoğraf yok.': 'Dieses Objekt hat keine Fotos.',
+  'Fotoğrafları karşılaştır': 'Fotos vergleichen',
+  'Fotoğraf karşılaştırma': 'Fotovergleich',
+  'Varsayılan olarak en eski ve en yeni fotoğraf seçilir; iki fotoğrafı yan yana inceleyin.':
+    'Standardmäßig sind das älteste und das neueste Foto ausgewählt; betrachten Sie zwei Fotos nebeneinander.',
+  'En eski ve en yeni': 'Ältestes und neuestes',
+  'Yer değiştir': 'Tauschen',
+  'Karşılaştırmayı kapat': 'Vergleich schließen',
+  'Karşılaştırmayı gizle': 'Vergleich ausblenden',
+  'Sol fotoğraf': 'Linkes Foto',
+  'Sağ fotoğraf': 'Rechtes Foto',
+  'Soldaki {name} fotoğrafı': 'Linkes Foto von {name}',
+  'Sağdaki {name} fotoğrafı': 'Rechtes Foto von {name}',
   '{name} fotoğrafı': 'Foto von {name}',
   'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
     'Die ersten {shown} Fotos werden angezeigt ({total} insgesamt).',

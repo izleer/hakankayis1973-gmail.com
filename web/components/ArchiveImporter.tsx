@@ -203,6 +203,134 @@ function EntryTimeline({ entries }: { entries: ImportedEntry[] }) {
   );
 }
 
+function PhotoCompare({
+  media,
+  photoUrls,
+  assetName,
+  onClose,
+}: {
+  media: ImportedMedia[];
+  photoUrls: Record<string, string>;
+  assetName: string;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const { locale } = useI18n();
+  const [leftId, setLeftId] = useState(media[0]?.id ?? '');
+  const [rightId, setRightId] = useState(media[media.length - 1]?.id ?? '');
+
+  const left = media.find((item) => item.id === leftId) ?? media[0];
+  const right = media.find((item) => item.id === rightId) ?? media[media.length - 1];
+  const options = media.map((item, index) => ({
+    id: item.id,
+    label: `${index + 1}. ${formatDate(item.createdAt, locale)} · ${formatBytes(item.bytes, locale)}`,
+  }));
+
+  const resetPair = () => {
+    setLeftId(media[0]?.id ?? '');
+    setRightId(media[media.length - 1]?.id ?? '');
+  };
+
+  const swap = () => {
+    setLeftId(right?.id ?? '');
+    setRightId(left?.id ?? '');
+  };
+
+  return (
+    <section className={styles.compare} aria-label={t('Fotoğraf karşılaştırma')}>
+      <div className={styles.compareHead}>
+        <div>
+          <h3 className={styles.sectionTitle}>{t('Fotoğraf karşılaştırma')}</h3>
+          <p className={styles.note}>
+            {t(
+              'Varsayılan olarak en eski ve en yeni fotoğraf seçilir; iki fotoğrafı yan yana inceleyin.',
+            )}
+          </p>
+        </div>
+        <div className={styles.compareActions}>
+          <button type="button" className={styles.smallButton} onClick={resetPair}>
+            {t('En eski ve en yeni')}
+          </button>
+          <button type="button" className={styles.smallButton} onClick={swap}>
+            {t('Yer değiştir')}
+          </button>
+          <button type="button" className={styles.smallButton} onClick={onClose}>
+            {t('Karşılaştırmayı kapat')}
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.compareGrid}>
+        <figure className={styles.comparePane}>
+          <div className={styles.compareImage}>
+            {left && photoUrls[left.id] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photoUrls[left.id]}
+                alt={t('Soldaki {name} fotoğrafı', { name: assetName })}
+              />
+            ) : (
+              <div className={styles.photoPlaceholder} aria-hidden="true" />
+            )}
+          </div>
+          <figcaption className={styles.compareMeta}>
+            <span>{left ? formatDate(left.createdAt, locale) : '—'}</span>
+            {left ? <span>{formatBytes(left.bytes, locale)}</span> : null}
+          </figcaption>
+          <label className={styles.compareLabel}>
+            {t('Sol fotoğraf')}
+            <select
+              className={styles.compareSelect}
+              aria-label={t('Sol fotoğraf')}
+              value={leftId}
+              onChange={(event) => setLeftId(event.target.value)}
+            >
+              {options.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </figure>
+
+        <figure className={styles.comparePane}>
+          <div className={styles.compareImage}>
+            {right && photoUrls[right.id] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photoUrls[right.id]}
+                alt={t('Sağdaki {name} fotoğrafı', { name: assetName })}
+              />
+            ) : (
+              <div className={styles.photoPlaceholder} aria-hidden="true" />
+            )}
+          </div>
+          <figcaption className={styles.compareMeta}>
+            <span>{right ? formatDate(right.createdAt, locale) : '—'}</span>
+            {right ? <span>{formatBytes(right.bytes, locale)}</span> : null}
+          </figcaption>
+          <label className={styles.compareLabel}>
+            {t('Sağ fotoğraf')}
+            <select
+              className={styles.compareSelect}
+              aria-label={t('Sağ fotoğraf')}
+              value={rightId}
+              onChange={(event) => setRightId(event.target.value)}
+            >
+              {options.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 function ArchivePrintReport({
   manifest,
   archive,
@@ -355,6 +483,7 @@ export function ArchiveImporter() {
   const [loaded, setLoaded] = useState<LoadedArchive | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const [compareOpen, setCompareOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportPhotoUrls, setReportPhotoUrls] = useState<Record<string, string>>({});
   const [reportPhotosLoading, setReportPhotosLoading] = useState(false);
@@ -394,6 +523,7 @@ export function ArchiveImporter() {
     setLoaded(null);
     setSelectedId(null);
     setPhotoUrls({});
+    setCompareOpen(false);
     setReportOpen(false);
     setReportPhotoUrls({});
     setReportPhotosLoading(false);
@@ -522,6 +652,7 @@ export function ArchiveImporter() {
       setLoaded(null);
       setSelectedId(null);
       setFileName(file.name);
+      setCompareOpen(false);
       setReportOpen(false);
       setReportPhotoUrls({});
       setReportPhotosLoading(false);
@@ -757,7 +888,10 @@ export function ArchiveImporter() {
                   key={asset.id}
                   type="button"
                   className={active ? styles.assetButtonActive : styles.assetButton}
-                  onClick={() => setSelectedId(asset.id)}
+                  onClick={() => {
+                    setSelectedId(asset.id);
+                    setCompareOpen(false);
+                  }}
                   aria-pressed={active}
                 >
                   <span className={styles.assetName}>{asset.name}</span>
@@ -797,7 +931,28 @@ export function ArchiveImporter() {
                 </div>
               </header>
 
-              <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
+              <div className={styles.sectionHead}>
+                <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
+                {photos.length >= 2 ? (
+                  <button
+                    type="button"
+                    className={styles.smallButton}
+                    aria-expanded={compareOpen}
+                    onClick={() => setCompareOpen((open) => !open)}
+                  >
+                    {compareOpen ? t('Karşılaştırmayı gizle') : t('Fotoğrafları karşılaştır')}
+                  </button>
+                ) : null}
+              </div>
+              {compareOpen && photos.length >= 2 ? (
+                <PhotoCompare
+                  key={selectedAsset.id}
+                  media={photos}
+                  photoUrls={photoUrls}
+                  assetName={selectedAsset.name}
+                  onClose={() => setCompareOpen(false)}
+                />
+              ) : null}
               {photos.length === 0 ? (
                 <p className={styles.empty}>{t('Bu varlıkta fotoğraf yok.')}</p>
               ) : (

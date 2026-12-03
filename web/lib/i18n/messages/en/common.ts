@@ -192,6 +192,18 @@ const common = {
   Arşivde: 'Archived',
   'Konum ve edinme tarihi yok': 'No location or acquisition date',
   'Bu varlıkta fotoğraf yok.': 'This asset has no photos.',
+  'Fotoğrafları karşılaştır': 'Compare photos',
+  'Fotoğraf karşılaştırma': 'Photo comparison',
+  'Varsayılan olarak en eski ve en yeni fotoğraf seçilir; iki fotoğrafı yan yana inceleyin.':
+    'The oldest and newest photos are selected by default; inspect two photos side by side.',
+  'En eski ve en yeni': 'Oldest and newest',
+  'Yer değiştir': 'Swap',
+  'Karşılaştırmayı kapat': 'Close comparison',
+  'Karşılaştırmayı gizle': 'Hide comparison',
+  'Sol fotoğraf': 'Left photo',
+  'Sağ fotoğraf': 'Right photo',
+  'Soldaki {name} fotoğrafı': 'Left photo of {name}',
+  'Sağdaki {name} fotoğrafı': 'Right photo of {name}',
   '{name} fotoğrafı': '{name} photo',
   'İlk {shown} fotoğraf gösteriliyor ({total} toplam).':
     'Showing the first {shown} photos ({total} total).',

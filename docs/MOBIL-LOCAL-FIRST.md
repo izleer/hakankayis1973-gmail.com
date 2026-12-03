@@ -459,7 +459,15 @@ sayısına göre paylaştırılır (varlık başına en fazla 6, toplam en fazla
 tarayıcının yazdır/PDF akışıyla kâğıda veya PDF'e alınır; ayrı bir sunucu
 PDF üretimi yoktur.
 
-Sınırlar: yalnızca salt okunur görüntüleme, yazdırma, ölçüm grafiği ve CSV
+Fotoğraf karşılaştırma: varlık detayındaki “Fotoğrafları karşılaştır”
+düğmesi iki fotoğrafı yan yana açar. Varsayılan olarak en eski ve en yeni
+fotoğraf seçilir; iki açılır listeden başka fotoğraflar seçilebilir, “Yer
+değiştir” ile taraflar değiştirilebilir ve “En eski ve en yeni” ile başlangıç
+seçimine dönülebilir. Her panelde tarih ve dosya boyutu gösterilir.
+Karşılaştırma yalnızca tarayıcıda çalışır ve yazdırma raporuna girmez.
+
+Sınırlar: yalnızca salt okunur görüntüleme, yazdırma, ölçüm grafiği, fotoğraf
+karşılaştırma ve CSV
 indirme vardır; düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada
 yapılır. Tarayıcı
 görüntüleyici en fazla 1 GB'lık yedeği açar; daha büyük arşivler için mobil
@@ -934,6 +942,10 @@ npm.cmd run android
       doğrulandı: iki varlık, 6 kayıt, 3 fotoğraf ve 1 grafik rapora girdi;
       ikinci varlık yazdırmada yeni sayfada başlıyor, araç çubuğu ve site
       başlığı yazdırmada gizleniyor, `window.print` çağrısı doğrulandı.
+- [x] Fotoğraf karşılaştırma üç fotoğraflı sentetik yedekle dört dilde
+      doğrulandı: varsayılan en eski/en yeni seçimi, tarih etiketleri, yer
+      değiştirme, sıfırlama ve kapatma çalıştı; yazdırma görünümünde
+      karşılaştırma gizlendi, konsol hatası yok.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
@@ -955,8 +967,8 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 4 (kalan):** Web görüntüleyicide gelişmiş fotoğraf karşılaştırma ve
-   isteğe bağlı özel PDF düzeni. Tam arşiv yazdırma raporu ve arayüz
+2. **Aşama 4 (kalan):** Web görüntüleyicide isteğe bağlı özel PDF düzeni.
+   Tam arşiv yazdırma raporu, fotoğraf karşılaştırma ve arayüz
    yerelleştirmesi tamamlandı.
 3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
