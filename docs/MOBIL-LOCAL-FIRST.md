@@ -466,6 +466,12 @@ değiştir” ile taraflar değiştirilebilir ve “En eski ve en yeni” ile ba
 seçimine dönülebilir. Her panelde tarih ve dosya boyutu gösterilir.
 Karşılaştırma yalnızca tarayıcıda çalışır ve yazdırma raporuna girmez.
 
+Düzen seçenekleri: yazdırma önizlemesindeki “Düzen” paneli bölümleri
+(açıklamalar, fotoğraflar, ölçüm grafiği, zaman çizelgesi), fotoğraf boyutunu
+(küçük/orta/büyük) ve her varlığın yeni sayfada başlamasını açar/kapatır.
+“Varsayılan düzen” seçenekleri ilk hâline döndürür. Seçimler yalnızca o oturum
+için geçerlidir, yazdırılan çıktıya uygulanır ve ayarlar yazdırmada görünmez.
+
 Sınırlar: yalnızca salt okunur görüntüleme, yazdırma, ölçüm grafiği, fotoğraf
 karşılaştırma ve CSV
 indirme vardır; düzenleme, geri yükleme ve PDF dışa aktarma mobil uygulamada
@@ -946,6 +952,9 @@ npm.cmd run android
       doğrulandı: varsayılan en eski/en yeni seçimi, tarih etiketleri, yer
       değiştirme, sıfırlama ve kapatma çalıştı; yazdırma görünümünde
       karşılaştırma gizlendi, konsol hatası yok.
+- [x] Yazdırma düzeni seçenekleri iki varlıklı sentetik yedekle dört dilde
+      doğrulandı: bölüm açma/kapama, fotoğraf boyutu, sayfa kırılımı ve
+      varsayılana dönme çalıştı; ayarlar yazdırmada gizlendi, konsol hatası yok.
 - [x] Aşama 3 veritabanı migration'ı ve doğrulama uçları eklendi; mağaza
       anahtarları tanımlanmadan uçlar `503 BILLING_NOT_CONFIGURED` döner.
 - [x] Mobil hesap ekranı, oturum istemcisi ve 7 günlük çevrimdışı yetki
@@ -967,12 +976,9 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 4 (kalan):** Web görüntüleyicide isteğe bağlı özel PDF düzeni.
-   Tam arşiv yazdırma raporu, fotoğraf karşılaştırma ve arayüz
-   yerelleştirmesi tamamlandı.
-3. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
+2. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
    isteğe bağlı bulut yedekleme.
-4. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı
+3. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı
    (`expo-secure-store`), web için SQLite geri dönüşü korunuyor.
-5. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri
+4. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri
    gözden geçir.

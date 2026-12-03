@@ -38,6 +38,26 @@ const MAX_PRINT_PHOTOS = 120;
 
 type Status = 'idle' | 'reading' | 'ready' | 'error';
 
+type PrintPhotoSize = 'small' | 'medium' | 'large';
+
+interface PrintOptions {
+  descriptions: boolean;
+  photos: boolean;
+  charts: boolean;
+  timeline: boolean;
+  pageBreak: boolean;
+  photoSize: PrintPhotoSize;
+}
+
+const DEFAULT_PRINT_OPTIONS: PrintOptions = {
+  descriptions: true,
+  photos: true,
+  charts: true,
+  timeline: true,
+  pageBreak: true,
+  photoSize: 'medium',
+};
+
 function describeArchiveError(error: unknown, t: TFunction): string {
   if (error instanceof ArchiveImportError) {
     switch (error.code) {
@@ -337,21 +357,34 @@ function ArchivePrintReport({
   fileName,
   photoUrls,
   photosLoading,
+  options,
 }: {
   manifest: BackupManifestInfo;
   archive: ImportedArchive;
   fileName: string | null;
   photoUrls: Record<string, string>;
   photosLoading: boolean;
+  options: PrintOptions;
 }) {
   const t = useT();
   const { locale } = useI18n();
   const assets = visibleAssets(archive);
   const perAssetLimit = printPhotoLimit(assets.length);
   const generatedAt = formatDate(new Date().toISOString(), locale);
+  const photoGridClass =
+    options.photoSize === 'small'
+      ? `${styles.photoGrid} ${styles.photoGridSmall}`
+      : options.photoSize === 'large'
+        ? `${styles.photoGrid} ${styles.photoGridLarge}`
+        : styles.photoGrid;
 
   return (
-    <article className={styles.printReport} aria-labelledby="yazdirma-raporu-baslik">
+    <article
+      className={
+        options.pageBreak ? styles.printReport : `${styles.printReport} ${styles.printNoPageBreak}`
+      }
+      aria-labelledby="yazdirma-raporu-baslik"
+    >
       <header className={styles.printReportHeader}>
         <p className={styles.eyebrow}>{t('Yazdırma raporu')}</p>
         <h1 id="yazdirma-raporu-baslik" className={styles.viewerTitle}>
@@ -376,12 +409,14 @@ function ArchivePrintReport({
             <strong>{formatNumber(archive.counts.types, locale)}</strong> {t('Kategori')}
           </span>
         </div>
-        <p className={styles.printNote}>
-          {t(
-            'Rapor, yedekteki tüm varlıkları ve kayıtları içerir. Fotoğraflar varlık başına en fazla {count}, toplam en fazla {total} tanedir.',
-            { count: perAssetLimit, total: MAX_PRINT_PHOTOS },
-          )}
-        </p>
+        {options.photos ? (
+          <p className={styles.printNote}>
+            {t(
+              'Rapor, yedekteki tüm varlıkları ve kayıtları içerir. Fotoğraflar varlık başına en fazla {count}, toplam en fazla {total} tanedir.',
+              { count: perAssetLimit, total: MAX_PRINT_PHOTOS },
+            )}
+          </p>
+        ) : null}
       </header>
 
       {assets.length === 0 ? (
@@ -413,52 +448,60 @@ function ArchivePrintReport({
                 </p>
                 <h2 className={styles.detailTitle}>{asset.name}</h2>
                 <p className={styles.meta}>{meta}</p>
-                {asset.description ? (
+                {options.descriptions && asset.description ? (
                   <p className={styles.description}>{asset.description}</p>
                 ) : null}
               </header>
 
-              <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
-              {media.length === 0 ? (
-                <p className={styles.empty}>{t('Bu varlıkta fotoğraf yok.')}</p>
-              ) : (
+              {options.photos ? (
                 <>
-                  {photos.length > 0 ? (
-                    <div className={styles.photoGrid}>
-                      {photos.map((item) => (
-                        <figure key={item.id} className={styles.photo}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={photoUrls[item.id]}
-                            alt={t('{name} fotoğrafı', { name: asset.name })}
-                          />
-                          <figcaption>{formatBytes(item.bytes, locale)}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
-                  ) : photosLoading ? (
-                    <p className={styles.empty}>{t('Fotoğraflar hazırlanıyor…')}</p>
-                  ) : null}
-                  {media.length > perAssetLimit ? (
-                    <p className={styles.note}>
-                      {t('İlk {shown} fotoğraf gösteriliyor ({total} toplam).', {
-                        shown: perAssetLimit,
-                        total: media.length,
-                      })}
-                    </p>
-                  ) : null}
+                  <h3 className={styles.sectionTitle}>{t('Fotoğraflar')}</h3>
+                  {media.length === 0 ? (
+                    <p className={styles.empty}>{t('Bu varlıkta fotoğraf yok.')}</p>
+                  ) : (
+                    <>
+                      {photos.length > 0 ? (
+                        <div className={photoGridClass}>
+                          {photos.map((item) => (
+                            <figure key={item.id} className={styles.photo}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={photoUrls[item.id]}
+                                alt={t('{name} fotoğrafı', { name: asset.name })}
+                              />
+                              <figcaption>{formatBytes(item.bytes, locale)}</figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      ) : photosLoading ? (
+                        <p className={styles.empty}>{t('Fotoğraflar hazırlanıyor…')}</p>
+                      ) : null}
+                      {media.length > perAssetLimit ? (
+                        <p className={styles.note}>
+                          {t('İlk {shown} fotoğraf gösteriliyor ({total} toplam).', {
+                            shown: perAssetLimit,
+                            total: media.length,
+                          })}
+                        </p>
+                      ) : null}
+                    </>
+                  )}
                 </>
-              )}
+              ) : null}
 
-              {series.length > 0 ? (
+              {options.charts && series.length > 0 ? (
                 <>
                   <h3 className={styles.sectionTitle}>{t('Ölçüm grafiği')}</h3>
                   <MeasurementChart series={series} />
                 </>
               ) : null}
 
-              <h3 className={styles.sectionTitle}>{t('Zaman çizelgesi')}</h3>
-              <EntryTimeline entries={entries} />
+              {options.timeline ? (
+                <>
+                  <h3 className={styles.sectionTitle}>{t('Zaman çizelgesi')}</h3>
+                  <EntryTimeline entries={entries} />
+                </>
+              ) : null}
             </section>
           );
         })
@@ -487,6 +530,8 @@ export function ArchiveImporter() {
   const [reportOpen, setReportOpen] = useState(false);
   const [reportPhotoUrls, setReportPhotoUrls] = useState<Record<string, string>>({});
   const [reportPhotosLoading, setReportPhotosLoading] = useState(false);
+  const [printOptions, setPrintOptions] = useState<PrintOptions>(DEFAULT_PRINT_OPTIONS);
+  const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
 
   const zipRef = useRef<JSZip | null>(null);
   const urlsRef = useRef<string[]>([]);
@@ -527,6 +572,8 @@ export function ArchiveImporter() {
     setReportOpen(false);
     setReportPhotoUrls({});
     setReportPhotosLoading(false);
+    setPrintOptions(DEFAULT_PRINT_OPTIONS);
+    setPrintSettingsOpen(false);
   }, [revokeUrls, revokeReportUrls]);
 
   const assets = useMemo(
@@ -656,6 +703,8 @@ export function ArchiveImporter() {
       setReportOpen(false);
       setReportPhotoUrls({});
       setReportPhotosLoading(false);
+      setPrintOptions(DEFAULT_PRINT_OPTIONS);
+      setPrintSettingsOpen(false);
 
       try {
         if (file.size > MAX_ARCHIVE_BYTES) {
@@ -756,6 +805,14 @@ export function ArchiveImporter() {
   const { manifest, archive } = loaded;
 
   if (reportOpen) {
+    const updatePrintOptions = (patch: Partial<PrintOptions>) =>
+      setPrintOptions((current) => ({ ...current, ...patch }));
+    const photoSizes: { value: PrintPhotoSize; label: string }[] = [
+      { value: 'small', label: t('Küçük') },
+      { value: 'medium', label: t('Orta') },
+      { value: 'large', label: t('Büyük') },
+    ];
+
     return (
       <div className={styles.reportPage}>
         <div className={styles.reportToolbar}>
@@ -768,6 +825,15 @@ export function ArchiveImporter() {
             ) : null}
           </div>
           <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              aria-expanded={printSettingsOpen}
+              aria-controls="yazdirma-duzeni"
+              onClick={() => setPrintSettingsOpen((open) => !open)}
+            >
+              {printSettingsOpen ? t('Düzeni gizle') : t('Düzen')}
+            </button>
             <button type="button" className={styles.secondaryButton} onClick={closeReport}>
               {t('Kapat')}
             </button>
@@ -782,12 +848,96 @@ export function ArchiveImporter() {
             </button>
           </div>
         </div>
+
+        {printSettingsOpen ? (
+          <div
+            id="yazdirma-duzeni"
+            className={styles.printSettings}
+            role="group"
+            aria-label={t('Yazdırma düzeni')}
+          >
+            <fieldset className={styles.printSettingGroup}>
+              <legend>{t('Bölümler')}</legend>
+              <label className={styles.printCheck}>
+                <input
+                  type="checkbox"
+                  checked={printOptions.descriptions}
+                  onChange={(event) => updatePrintOptions({ descriptions: event.target.checked })}
+                />
+                {t('Açıklamalar')}
+              </label>
+              <label className={styles.printCheck}>
+                <input
+                  type="checkbox"
+                  checked={printOptions.photos}
+                  onChange={(event) => updatePrintOptions({ photos: event.target.checked })}
+                />
+                {t('Fotoğraflar')}
+              </label>
+              <label className={styles.printCheck}>
+                <input
+                  type="checkbox"
+                  checked={printOptions.charts}
+                  onChange={(event) => updatePrintOptions({ charts: event.target.checked })}
+                />
+                {t('Ölçüm grafiği')}
+              </label>
+              <label className={styles.printCheck}>
+                <input
+                  type="checkbox"
+                  checked={printOptions.timeline}
+                  onChange={(event) => updatePrintOptions({ timeline: event.target.checked })}
+                />
+                {t('Zaman çizelgesi')}
+              </label>
+            </fieldset>
+
+            <fieldset className={styles.printSettingGroup}>
+              <legend>{t('Fotoğraf boyutu')}</legend>
+              {photoSizes.map((size) => (
+                <label key={size.value} className={styles.printCheck}>
+                  <input
+                    type="radio"
+                    name="print-photo-size"
+                    checked={printOptions.photoSize === size.value}
+                    onChange={() => updatePrintOptions({ photoSize: size.value })}
+                  />
+                  {size.label}
+                </label>
+              ))}
+            </fieldset>
+
+            <fieldset className={styles.printSettingGroup}>
+              <legend>{t('Sayfa düzeni')}</legend>
+              <label className={styles.printCheck}>
+                <input
+                  type="checkbox"
+                  checked={printOptions.pageBreak}
+                  onChange={(event) => updatePrintOptions({ pageBreak: event.target.checked })}
+                />
+                {t('Her varlık yeni sayfada başlasın')}
+              </label>
+            </fieldset>
+
+            <div className={styles.printSettingsActions}>
+              <button
+                type="button"
+                className={styles.smallButton}
+                onClick={() => setPrintOptions(DEFAULT_PRINT_OPTIONS)}
+              >
+                {t('Varsayılan düzen')}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <ArchivePrintReport
           manifest={manifest}
           archive={archive}
           fileName={fileName}
           photoUrls={reportPhotoUrls}
           photosLoading={reportPhotosLoading}
+          options={printOptions}
         />
       </div>
     );
