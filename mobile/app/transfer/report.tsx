@@ -22,7 +22,15 @@ import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { theme } from '@/src/theme';
 import type { ExportJob, ReportFormat, ReportKind, ReportOptions } from '@/src/types';
 
-const KINDS: ReportKind[] = ['asset-history', 'photo-growth', 'measurements', 'all-assets'];
+const KINDS: ReportKind[] = [
+  'asset-history',
+  'photo-growth',
+  'measurements',
+  'all-assets',
+  'asset-summary',
+  'measurement-comparison',
+];
+const STRUCTURED_KINDS: ReportKind[] = ['asset-summary', 'measurement-comparison'];
 const FORMATS: Array<{ value: ReportFormat; label: string }> = [
   { value: 'pdf', label: 'PDF' },
   { value: 'csv', label: 'CSV' },
@@ -48,10 +56,29 @@ export default function ReportScreen() {
 
   useEffect(() => {
     if (kind === 'measurements') {
+      setIncludeEntries(true);
       setIncludeMeasurements(true);
+      setIncludeNotes(true);
       setIncludePhotos(false);
-    }
-    if (kind === 'photo-growth') {
+    } else if (kind === 'photo-growth') {
+      setIncludeEntries(true);
+      setIncludeMeasurements(true);
+      setIncludeNotes(true);
+      setIncludePhotos(true);
+    } else if (kind === 'asset-summary') {
+      setIncludeEntries(false);
+      setIncludeMeasurements(false);
+      setIncludeNotes(false);
+      setIncludePhotos(false);
+    } else if (kind === 'measurement-comparison') {
+      setIncludeEntries(false);
+      setIncludeMeasurements(true);
+      setIncludeNotes(false);
+      setIncludePhotos(false);
+    } else {
+      setIncludeEntries(true);
+      setIncludeMeasurements(true);
+      setIncludeNotes(true);
       setIncludePhotos(true);
     }
   }, [kind]);
@@ -177,9 +204,13 @@ export default function ReportScreen() {
           description={
             single
               ? 'Tek bir varlık seçin.'
-              : kind === 'all-assets'
-                ? 'Hiç seçim yapmazsanız tüm varlıklar dahil edilir.'
-                : 'Ölçüm raporu için varlık seçin.'
+              : kind === 'measurement-comparison'
+                ? 'Varlık seçmezseniz tüm arşiv karşılaştırılır. Seçilen aralıkta ölçüm olmalıdır.'
+                : kind === 'asset-summary'
+                  ? 'Varlık seçmezseniz tüm arşiv özetlenir.'
+                  : kind === 'all-assets'
+                    ? 'Hiç seçim yapmazsanız tüm varlıklar dahil edilir.'
+                    : 'Ölçüm raporu için varlık seçin.'
           }
         />
         {loading ? <Loading label="Varlıklar yükleniyor…" /> : null}
@@ -194,17 +225,27 @@ export default function ReportScreen() {
           <Field label="Bitiş" value={to} onChangeText={setTo} placeholder="YYYY-AA-GG" style={styles.flex} />
         </View>
 
-        <SectionTitle title="İçerik" />
-        <View style={styles.chips}>
-          <Chip label="Fotoğraflar" active={includePhotos} onPress={() => setIncludePhotos(!includePhotos)} />
-          <Chip label="Hareketler" active={includeEntries} onPress={() => setIncludeEntries(!includeEntries)} />
-          <Chip
-            label="Ölçümler"
-            active={includeMeasurements}
-            onPress={() => setIncludeMeasurements(!includeMeasurements)}
-          />
-          <Chip label="Notlar" active={includeNotes} onPress={() => setIncludeNotes(!includeNotes)} />
-        </View>
+        {STRUCTURED_KINDS.includes(kind) ? (
+          <Notice title="Şablon içeriği" tone="info">
+            {kind === 'asset-summary'
+              ? 'Her varlık için tür, durum, edinme tarihi, konum, kayıt/fotoğraf sayısı, son hareket ve bekleyen hatırlatma sayısı listelenir. Fotoğraf eklenmez.'
+              : 'Her varlık için ölçümler birim bazında gruplanır; ölçüm sayısı, ilk/son değer, en düşük/en yüksek, değişim ve yüzde değişim gösterilir. Tek ölçümlü birimler de listelenir.'}
+          </Notice>
+        ) : (
+          <>
+            <SectionTitle title="İçerik" />
+            <View style={styles.chips}>
+              <Chip label="Fotoğraflar" active={includePhotos} onPress={() => setIncludePhotos(!includePhotos)} />
+              <Chip label="Hareketler" active={includeEntries} onPress={() => setIncludeEntries(!includeEntries)} />
+              <Chip
+                label="Ölçümler"
+                active={includeMeasurements}
+                onPress={() => setIncludeMeasurements(!includeMeasurements)}
+              />
+              <Chip label="Notlar" active={includeNotes} onPress={() => setIncludeNotes(!includeNotes)} />
+            </View>
+          </>
+        )}
 
         {error ? <Notice title="Rapor oluşturulamadı" tone="danger">{error}</Notice> : null}
         {progress ? <ProgressBar percent={progress.percent} label={progress.message} /> : null}

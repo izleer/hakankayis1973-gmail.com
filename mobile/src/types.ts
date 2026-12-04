@@ -117,7 +117,13 @@ export interface TimelineEntry extends Entry {
   assetName?: string;
 }
 
-export type ReportKind = 'asset-history' | 'photo-growth' | 'measurements' | 'all-assets';
+export type ReportKind =
+  | 'asset-history'
+  | 'photo-growth'
+  | 'measurements'
+  | 'all-assets'
+  | 'asset-summary'
+  | 'measurement-comparison';
 export type ReportFormat = 'pdf' | 'csv' | 'xlsx';
 
 export interface ReportOptions {

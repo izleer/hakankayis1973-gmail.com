@@ -147,3 +147,45 @@ describe('buildReportHtml', () => {
     expect(coverHtml).toContain('data:image/png;base64,BBBB');
   });
 });
+
+describe('buildReportHtml tabloları', () => {
+  it('başlık, açıklama, sütun ve satırları kaçışla birlikte üretir', () => {
+    const html = buildReportHtml(
+      baseDocument({
+        assets: [],
+        tables: [
+          {
+            title: 'Varlık özeti',
+            description: 'Kayıt sayıları <seçilen> aralığa göredir & sabittir.',
+            columns: ['Varlık', 'Kayıt'],
+            rows: [['Bonsai <pencere>', '3']],
+            rightAlign: [1],
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain('<h3>Varlık özeti</h3>');
+    expect(html).toContain('&lt;seçilen&gt;');
+    expect(html).toContain('&amp; sabittir');
+    expect(html).toContain('<th class="num">Kayıt</th>');
+    expect(html).toContain('<td>Bonsai &lt;pencere&gt;</td>');
+    expect(html).toContain('<td class="num">3</td>');
+    expect(html).not.toContain('Rapor kapsamında varlık bulunamadı.');
+  });
+
+  it('boş tabloda açıklayıcı mesaj gösterir', () => {
+    const html = buildReportHtml(
+      baseDocument({
+        assets: [],
+        tables: [{ title: 'Ölçüm', columns: ['Varlık'], rows: [] }],
+      }),
+    );
+    expect(html).toContain('Bu bölümde kayıt yok.');
+  });
+
+  it('tablo yoksa varlık bölümü boş mesajını korur', () => {
+    const html = buildReportHtml(baseDocument({ assets: [] }));
+    expect(html).toContain('Rapor kapsamında varlık bulunamadı.');
+  });
+});

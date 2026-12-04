@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barRatio, measurementSeries } from '../measurements';
+import { barRatio, measurementComparison, measurementSeries } from '../measurements';
 import type { Entry } from '../../types';
 
 function measurement(patch: Partial<Entry> & Pick<Entry, 'id' | 'measurementValue'>): Entry {
@@ -84,5 +84,56 @@ describe('barRatio', () => {
     expect(barRatio(4, 5, 10)).toBe(0);
     expect(barRatio(99, 5, 10)).toBe(1);
     expect(barRatio(Number.NaN, 5, 10)).toBe(0);
+  });
+});
+
+describe('measurementComparison', () => {
+  it('tek ölçümlü birimleri de özetler ve yüzde değişimi hesaplar', () => {
+    const rows = measurementComparison([
+      measurement({ id: 'a', measurementValue: 40, measurementUnit: 'cm', occurredAt: '2026-01-01T00:00:00.000Z' }),
+      measurement({ id: 'b', measurementValue: 50, measurementUnit: 'cm', occurredAt: '2026-03-01T00:00:00.000Z' }),
+      measurement({ id: 'c', measurementValue: 7, measurementUnit: 'kg', occurredAt: '2026-02-01T00:00:00.000Z' }),
+    ]);
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      unit: 'cm',
+      count: 2,
+      min: 40,
+      max: 50,
+      delta: 10,
+      percent: 25,
+    });
+    expect(rows[0]?.first.id).toBe('a');
+    expect(rows[0]?.last.id).toBe('b');
+    expect(rows[1]).toMatchObject({ unit: 'kg', count: 1, delta: 0, percent: 0 });
+  });
+
+  it('ilk değer sıfırsa yüzde değişimi hesaplamaz', () => {
+    const rows = measurementComparison([
+      measurement({ id: 'a', measurementValue: 0, measurementUnit: 'cm' }),
+      measurement({ id: 'b', measurementValue: 5, measurementUnit: 'cm', occurredAt: '2026-02-01T00:00:00.000Z' }),
+    ]);
+    expect(rows[0]?.delta).toBe(5);
+    expect(rows[0]?.percent).toBeNull();
+  });
+
+  it('ölçüm olmayan kayıtları, boş ve geçersiz değerleri atlar', () => {
+    const rows = measurementComparison([
+      { ...measurement({ id: 'not', measurementValue: 3 }), type: 'note' },
+      { ...measurement({ id: 'bos', measurementValue: 0 }), measurementValue: null },
+      { ...measurement({ id: 'nan', measurementValue: 0 }), measurementValue: Number.NaN },
+    ]);
+    expect(rows).toEqual([]);
+  });
+
+  it('birimleri Türkçe sıraya göre dizer ve büyük/küçük harf farkını birleştirir', () => {
+    const rows = measurementComparison([
+      measurement({ id: 'a', measurementValue: 1, measurementUnit: 'kg' }),
+      measurement({ id: 'b', measurementValue: 2, measurementUnit: 'cm' }),
+      measurement({ id: 'c', measurementValue: 3, measurementUnit: ' CM ', occurredAt: '2026-02-01T00:00:00.000Z' }),
+    ]);
+    expect(rows.map((row) => row.unit)).toEqual(['cm', 'kg']);
+    expect(rows[0]?.count).toBe(2);
   });
 });

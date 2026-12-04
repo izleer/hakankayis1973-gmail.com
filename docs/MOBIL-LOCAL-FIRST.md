@@ -61,7 +61,7 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | Veri erişimi | `src/db/repo.ts` | Varlık, kayıt, medya, rapor, iş ve meta sorguları |
 | Şema | `src/db/schema.ts` | SQLite v1 şeması, 25 tür tohumu, migration |
 | Medya | `src/services/media.ts` | Seçim, kopyalama, kapak, silme, data-URI |
-| Rapor | `src/services/report.ts` | PDF/CSV/XLSX, fotoğraf bütçesi, iş takibi |
+| Rapor | `src/services/report.ts` | 6 şablon, PDF/CSV/XLSX, fotoğraf bütçesi, iş takibi |
 | Fotoğraf arşivi | `src/services/photos.ts` | Klasör yapısı, ZIP, `metadata/` |
 | Yedek/geri yükleme | `src/services/backup.ts` | Anlık görüntü, manifest, SHA-256, ATTACH + UPSERT |
 | QR aktarımı | `src/services/qr-transfer.ts` | Veritabanı anlık görüntüsünü QR yüküne çevirir; gelen yükü UUID ile birleştirir |
@@ -302,7 +302,7 @@ bunlar cihaza özgüdür.
 
 | Tür | Çıktı | Biçim | Ücret | Aşama |
 |---|---|---|---|---|
-| Rapor | Varlık geçmişi, fotoğraf gelişimi, ölçüm, tüm varlıklar | PDF / CSV / XLSX | Ücretsiz | 1–2 ✅ |
+| Rapor | Varlık geçmişi, fotoğraf gelişimi, ölçüm, tüm varlıklar, varlık özeti, ölçüm karşılaştırma | PDF / CSV / XLSX | Ücretsiz | 1–2 ✅ |
 | Fotoğraf arşivi | Orijinal fotoğraflar + metadata | ZIP | Ücretsiz | 2 ✅ |
 | Tam yedek | Veritabanı + medya + metadata | `.izleer` (ZIP) | Ücretsiz | 2 ✅ |
 | Geri yükleme | Başka cihazdan gelen arşiv | `.izleer` | Ücretsiz | 2 ✅ |
@@ -322,6 +322,14 @@ Masaüstü uygulaması gerekmez.
 | Fotoğraf gelişimi | Tek varlık | Tarihli fotoğraf albümü |
 | Ölçüm raporu | Seçili varlıklar | Ölçüm tablosu, birimler |
 | Tüm varlıklar | Tümü veya seçim | Varlık özetleri + kayıtlar |
+| Varlık özeti | Tümü veya seçim | Tür, durum, edinme, konum, kayıt/fotoğraf sayısı, son hareket, bekleyen hatırlatma |
+| Ölçüm karşılaştırma | Tümü veya seçim | Birim bazında ölçüm sayısı, ilk/son değer, min/max, değişim ve yüzde değişim |
+
+**Varlık özeti** fotoğraf içermez; kayıt ve fotoğraf sayıları seçilen tarih
+aralığına, bekleyen hatırlatmalar tüm arşive göre hesaplanır. **Ölçüm
+karşılaştırma** tek ölçümlü birimleri de listeler; yüzde değişim ilk değere
+göre hesaplanır ve ilk değer 0 ise gösterilmez. Her iki şablon da PDF, CSV ve
+XLSX olarak üretilebilir; PDF'te tablolar varlık bölümlerinden önce gelir.
 
 PDF'e en fazla **28 fotoğraf** (varlık başına 8, dosya başına 2,5 MB) eklenir.
 Tam fotoğraf arşivi için "Fotoğrafları aktar" kullanılır. Rapor tamamen cihazda
@@ -1002,7 +1010,10 @@ npm.cmd run android
 ### Teslim doğrulaması
 
 - [x] `tsc --noEmit` temiz.
-- [x] Vitest birim testleri geçiyor (103 test, 10 dosya).
+- [x] Vitest birim testleri geçiyor (110 test, 10 dosya).
+- [x] Ölçüm karşılaştırma yardımcısı ve PDF tablo üreticisi test edildi: tek
+      ölçümlü birimler, yüzde değişim, sıfır ilk değer, birim birleştirme,
+      kaçışlama ve boş tablo durumu.
 - [x] QR kodek testleri: base64, FNV-1a, kare bölme/toplama, sırasız ve yinelenen
       kare, yeni aktarımda sıfırlama, bozuk veri/bütünlük hatası, kapasite ve
       şema doğrulama (15 test).

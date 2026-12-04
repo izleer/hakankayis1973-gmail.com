@@ -58,7 +58,7 @@ npm.cmd run android
   grafiği, en düşük/en yüksek değer ve dönem değişimi.
 - **Fotoğraflar:** galeri/kamera, kapak seçimi, orijinal dosya koruma.
 - **Hatırlatmalar:** bekleyen/tamamlanan, ana ekranda yaklaşanlar.
-- **Raporlar:** PDF, CSV, XLSX; tür, kapsam, tarih aralığı ve içerik seçimi.
+- **Raporlar:** PDF, CSV, XLSX; altı şablon (varlık geçmişi, fotoğraf gelişimi, ölçüm, tüm varlıklar, varlık özeti, ölçüm karşılaştırma), tür, kapsam, tarih aralığı ve içerik seçimi.
 - **Fotoğraf arşivi:** anlamlı klasör yapısı + `metadata/kayitlar.csv`.
 - **Tam yedek:** tutarlı SQLite anlık görüntüsü, medya, manifest ve SHA-256.
 - **Geri yükleme:** önizleme, bütünlük doğrulaması, UUID ile birleştirme,

@@ -24,6 +24,16 @@ export interface ReportAssetView {
   entries: ReportEntryView[];
 }
 
+/** PDF raporunda varlık bölümlerinden önce gösterilen serbest tablo. */
+export interface ReportTable {
+  title?: string;
+  description?: string;
+  columns: string[];
+  rows: string[][];
+  /** Sağa hizalanacak sütun indeksleri (sayısal alanlar). */
+  rightAlign?: number[];
+}
+
 export interface ReportDocument {
   title: string;
   subtitle: string;
@@ -31,6 +41,7 @@ export interface ReportDocument {
   rangeLabel: string | null;
   summary: Array<{ label: string; value: string }>;
   notes: string[];
+  tables?: ReportTable[];
   assets: ReportAssetView[];
   includePhotos: boolean;
 }
@@ -92,6 +103,16 @@ const STYLES = `
   .summary span { font-size: 9px; color: #6b776f; }
   .notes { margin: 0 0 8mm; color: #6b776f; font-size: 9.5px; }
   .notes li { margin-bottom: 1mm; }
+  .report-table { margin: 0 0 10mm; }
+  .report-table h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    margin: 0 0 1.5mm;
+    color: #1d2822;
+  }
+  .report-table .table-note { font-size: 9px; color: #6b776f; margin: 0 0 2mm; }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  .report-table .empty { margin: 2mm 0; }
   .asset { page-break-inside: avoid; margin-bottom: 10mm; }
   .asset-head { border-left: 4px solid #2c5844; padding-left: 4mm; margin-bottom: 4mm; }
   .asset h2 {
@@ -161,6 +182,36 @@ export function buildReportHtml(doc: ReportDocument): string {
   const notes = doc.notes.length
     ? `<ul class="notes">${doc.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul>`
     : '';
+
+  const tables = (doc.tables ?? [])
+    .map((table) => {
+      const header = table.columns
+        .map(
+          (column, index) =>
+            `<th${table.rightAlign?.includes(index) ? ' class="num"' : ''}>${escapeHtml(column)}</th>`,
+        )
+        .join('');
+      const body = table.rows
+        .map(
+          (row) =>
+            `<tr>${row
+              .map(
+                (cell, index) =>
+                  `<td${table.rightAlign?.includes(index) ? ' class="num"' : ''}>${escapeHtml(cell)}</td>`,
+              )
+              .join('')}</tr>`,
+        )
+        .join('');
+      const content = table.rows.length
+        ? `<table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`
+        : '<p class="empty">Bu bölümde kayıt yok.</p>';
+      return `<section class="report-table">
+        ${table.title ? `<h3>${escapeHtml(table.title)}</h3>` : ''}
+        ${table.description ? `<p class="table-note">${escapeHtml(table.description)}</p>` : ''}
+        ${content}
+      </section>`;
+    })
+    .join('');
 
   const assets = doc.assets
     .map((asset) => {
@@ -237,7 +288,8 @@ export function buildReportHtml(doc: ReportDocument): string {
     <div class="summary">${summary}</div>
   </header>
   ${notes}
-  ${assets || '<p class="empty">Rapor kapsamında varlık bulunamadı.</p>'}
+  ${tables}
+  ${assets || (tables ? '' : '<p class="empty">Rapor kapsamında varlık bulunamadı.</p>')}
   <div class="footer">
     Bu rapor telefonunuzdaki izleer arşivinden, cihaz üzerinde üretilmiştir.
     Verileriniz sunucuya yüklenmemiştir. Arşivin aslı değiştirilmemiştir.
