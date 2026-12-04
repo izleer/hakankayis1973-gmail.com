@@ -37,6 +37,20 @@ const TRANSFER_CARDS = [
     route: '/transfer/restore',
     badge: 'Ücretsiz',
   },
+  {
+    key: 'qr-send',
+    title: 'QR ile gönder',
+    description: 'Metin verilerini internet olmadan, ekrandaki QR kareleriyle diğer telefona aktar.',
+    route: '/transfer/qr-send',
+    badge: 'Çevrimdışı',
+  },
+  {
+    key: 'qr-receive',
+    title: 'QR ile al',
+    description: 'Gönderen telefondaki QR karelerini kamerayla tarayıp arşivinle birleştir.',
+    route: '/transfer/qr-receive',
+    badge: 'Çevrimdışı',
+  },
 ] as const;
 
 export default function TransferScreen() {
@@ -93,9 +107,10 @@ export default function TransferScreen() {
           </View>
 
           <Notice title="Aktarım nasıl çalışır?" tone="info">
-            İlk sürümde dosya, işletim sisteminin paylaşım ekranına verilir. Bu ekrandan bilgisayarınıza,
-            bulut sürücünüze veya bir dosya yöneticisine gönderebilirsiniz. “Paylaşıldı” durumu, dosyanın
-            hedef cihaza kaydedildiğini kanıtlamaz. QR/Wi-Fi aktarımı sonraki sürümde planlanıyor.
+            Dosya aktarımlarında arşiv, işletim sisteminin paylaşım ekranına verilir. Bu ekrandan
+            bilgisayarınıza, bulut sürücünüze veya bir dosya yöneticisine gönderebilirsiniz. “Paylaşıldı”
+            durumu, dosyanın hedef cihaza kaydedildiğini kanıtlamaz. QR aktarımı ise internetsiz çalışır,
+            ancak yalnızca metin verilerini taşır; fotoğraflar için .izleer yedeğini kullanın.
           </Notice>
 
           <SectionTitle

@@ -15,7 +15,7 @@ Bu uygulama mevcut web ve Kotlin/Android ürünlerinden **ayrıdır**. Mobil ana
 | 2 | PDF/CSV/XLSX, fotoğraf ZIP, `.izleer` yedek, geri yükleme | ✅ |
 | 3 | Google Play / App Store abonelik ve sunucu doğrulaması | 🟡 Sunucu + hesap/önbellek hazır, mağaza SDK'sı ⏳ |
 | 4 | Web arşiv içe aktarma ve raporları | ⏳ |
-| 5 | QR/Wi-Fi, AES yedek, otomatik bulut | ⏳ |
+| 5 | QR ile aktarım ✅, Wi-Fi/LAN, AES yedek, otomatik bulut ⏳ | 🟡 |
 
 Ayrıntılı şartname: [`../docs/MOBIL-LOCAL-FIRST.md`](../docs/MOBIL-LOCAL-FIRST.md).
 
@@ -124,7 +124,7 @@ ve geri yüklenmez.
 ## İzinler
 
 - **Galeri:** varlık fotoğrafı seçmek için.
-- **Kamera:** fotoğraf çekmek için.
+- **Kamera:** fotoğraf çekmek ve QR aktarım karelerini okumak için.
 - **Dosya seçici:** `.izleer` yedeği açmak için.
 
 Uygulama arşiv verisini ağ üzerinden göndermez; reklam veya analitik yoktur.
@@ -133,7 +133,10 @@ Hesaba giriş yapılırsa yalnızca oturum ve abonelik doğrulama bilgisi gönde
 ## Bilinen sınırlar
 
 - Parola korumalı yedek yok (Aşama 5).
-- QR/Wi-Fi aktarımı yok; paylaşım işletim sistemi ekranıyla yapılır.
+- QR aktarımı yalnızca metin verilerini taşır; fotoğraflar, medya satırları ve
+  kapaklar aktarılmaz. En fazla 240 kare / 4 MB açılmış JSON sınırı vardır.
+- Wi-Fi/LAN aktarımı yok; native HTTP sunucusu ve development build gerektirir.
+  Dosya paylaşımı işletim sistemi ekranıyla, fotoğrafsız hızlı aktarım QR ile yapılır.
 - "Paylaşıldı" durumu hedefe kaydı kanıtlamaz.
 - Mağaza satın alımı bu sürümde yok; Premium ekranı yalnızca bilgilendirir.
   Sunucu tarafı doğrulama altyapısı (`api/src/lib/billing.ts`, migration 019),

@@ -44,11 +44,13 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | Kayıt ekle/düzenle | `app/asset/[id]/entry.tsx`, `app/entry/[id]/edit.tsx` | ✅ | 9 kayıt türü, ölçüm, hatırlatma, fotoğraf |
 | Kayıt detay | `app/entry/[id]/index.tsx` | ✅ | Ölçüm, not, hatırlatma durumu |
 | Hatırlatmalar | `app/reminders.tsx` | ✅ | Bekleyen/tamamlanan |
-| Aktarım merkezi | `app/(tabs)/transfer.tsx` | ✅ | 4 aktarım türü, son işler |
+| Aktarım merkezi | `app/(tabs)/transfer.tsx` | ✅ | 6 aktarım türü, son işler |
 | Rapor oluştur | `app/transfer/report.tsx` | ✅ | PDF / CSV / XLSX |
 | Fotoğraf arşivi | `app/transfer/photos.tsx` | ✅ | Klasörlü ZIP + metadata |
 | Tam yedek | `app/transfer/backup.tsx` | ✅ | `.izleer` arşivi |
 | Geri yükle | `app/transfer/restore.tsx` | ✅ | Önizleme, doğrulama, birleştirme |
+| QR ile gönder | `app/transfer/qr-send.tsx` | ✅ | Çevrimdışı, animasyonlu çok kareli QR |
+| QR ile al | `app/transfer/qr-receive.tsx` | ✅ | Kamera, kare toplama, birleştirme |
 | Aktarım işleri | `app/transfer/jobs.tsx` | ✅ | Filtre, paylaş, kayıt/dosya sil |
 | Ayarlar | `app/(tabs)/settings.tsx` | ✅ | Plan, depolama, önbellek, hakkında |
 
@@ -62,6 +64,8 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | Rapor | `src/services/report.ts` | PDF/CSV/XLSX, fotoğraf bütçesi, iş takibi |
 | Fotoğraf arşivi | `src/services/photos.ts` | Klasör yapısı, ZIP, `metadata/` |
 | Yedek/geri yükleme | `src/services/backup.ts` | Anlık görüntü, manifest, SHA-256, ATTACH + UPSERT |
+| QR aktarımı | `src/services/qr-transfer.ts` | Veritabanı anlık görüntüsünü QR yüküne çevirir; gelen yükü UUID ile birleştirir |
+| QR kodek | `src/lib/qr-transfer.ts` | gzip + base64, kare bölme/toplama, FNV-1a bütünlük, şema doğrulama |
 | Paylaşım | `src/services/share.ts` | İşletim sistemi paylaşım ekranı |
 | Dosya yolları | `src/lib/paths.ts` | `media/`, `exports/`, `izleer-work/` |
 | ZIP | `src/lib/zip.ts` | JSZip sarmalayıcı |
@@ -86,6 +90,8 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | Paylaşım | `expo-sharing` |
 | Seçiciler | `expo-document-picker`, `expo-image-picker` |
 | Görsel | `expo-image` |
+| Kamera / QR | `expo-camera`, `react-native-qrcode-svg`, `react-native-svg` |
+| Sıkıştırma | `fflate` (gzip), `expo-keep-awake` |
 | ZIP | `jszip` |
 | Test | Vitest |
 
@@ -95,7 +101,7 @@ mobile/
 │   ├── (tabs)/              # Ana, Varlıklar, Aktarım, Ayarlar
 │   ├── asset/[id]/          # Varlık detay, düzenle, kayıt, fotoğraf
 │   ├── entry/[id]/          # Kayıt detay, düzenle
-│   └── transfer/            # Rapor, fotoğraf, yedek, geri yükle, işler
+│   └── transfer/            # Rapor, fotoğraf, yedek, geri yükle, QR, işler
 ├── components/              # Paylaşılan arayüz bileşenleri
 ├── src/
 │   ├── db/                  # schema, bağlantı, repo
@@ -300,9 +306,13 @@ bunlar cihaza özgüdür.
 | Fotoğraf arşivi | Orijinal fotoğraflar + metadata | ZIP | Ücretsiz | 2 ✅ |
 | Tam yedek | Veritabanı + medya + metadata | `.izleer` (ZIP) | Ücretsiz | 2 ✅ |
 | Geri yükleme | Başka cihazdan gelen arşiv | `.izleer` | Ücretsiz | 2 ✅ |
+| QR ile gönder | Metin verileri (fotoğrafsız) | Animasyonlu çok kareli QR | Ücretsiz | 5 ✅ |
+| QR ile al | Metin verileri (fotoğrafsız) | Kamera + birleştirme | Ücretsiz | 5 ✅ |
 
-İlk sürümde teslim yöntemi **işletim sistemi paylaşım ekranıdır**. QR/Wi-Fi aktarımı
-Aşama 5'tedir. Masaüstü uygulaması gerekmez.
+Dosya teslim yöntemi **işletim sistemi paylaşım ekranıdır**. QR aktarımı internet
+ve sunucu gerektirmeden iki telefon arasında çalışır; Wi-Fi/LAN aktarımı ise
+native HTTP sunucusu ve development build gerektirdiği için ertelenmiştir.
+Masaüstü uygulaması gerekmez.
 
 ### 5.2. Rapor türleri
 
@@ -359,6 +369,39 @@ Her aktarım `export_jobs` satırı oluşturur. İlerleme `processed_files/total
 veya `processed_bytes/total_bytes` üzerinden yüzde olarak gösterilir. Uygulama
 kapanırsa iş `PROCESSING` kalır; kullanıcı yeni iş başlatabilir. Otomatik kaldığı
 yerden devam Aşama 5 kapsamındadır; mevcut sürüm güvenli yeniden başlatma sunar.
+
+### 5.5. QR ile cihazdan cihaza aktarım
+
+QR aktarımı tamamen **çevrimdışıdır**: sunucu, Wi-Fi veya veri bağlantısı
+kullanmaz. Gönderen telefon veritabanı anlık görüntüsünü sıkıştırıp QR karelerine
+böler; alıcı telefon kamerayla kareleri toplar ve mevcut arşiviyle birleştirir.
+Expo Go ile çalışır; development build gerekmez.
+
+**Taşınan veriler:** varlık türleri, varlıklar (kapak yolu hariç), kayıtlar,
+ölçümler ve hatırlatmalar. **Taşınmayanlar:** fotoğraf dosyaları, medya satırları,
+kapak görselleri, aktarım işi geçmişi ve abonelik önbelleği. Fotoğraflı tam
+aktarım için `.izleer` yedeği kullanılır.
+
+**Kare biçimi:**
+
+```
+IZLQ1|<transferId>|<index>/<total>|<checksum>|<rawBytes>|<chunk>
+```
+
+- JSON → gzip → base64; base64 metni 1600 karakterlik parçalara bölünür.
+- En fazla 240 kare; açılmış JSON en fazla 4 MB. Daha büyük arşivler reddedilir
+  ve kullanıcı `.izleer` yedeğine yönlendirilir.
+- `checksum`, base64 metninin FNV-1a 32 bit özetidir; `rawBytes` açılmış JSON
+  boyutudur ve gzip çıktısı bu tamponla doğrulanır.
+- Kareler 600 ms aralıkla otomatik yenilenir; alıcı sırasız ve yinelenen kareleri
+  kabul eder. Yeni bir `transferId` görülürse ilerleme sıfırlanır.
+- Alıcı yükü şemaya göre doğrular (bilinmeyen tür, eksik alan, sayı tutarsızlığı
+  reddedilir); ancak doğrulama geçerse yazma yapılır.
+
+**Birleştirme kuralları** `.izleer` geri yüklemesiyle aynıdır: UUID üzerinden
+UPSERT, `updated_at` daha yeni olan kazanır, hiçbir kayıt silinmez, alıcıdaki
+mevcut kapak ve medya korunur. İşlem tek transaction içinde çalışır ve
+`PRAGMA foreign_key_check` ile doğrulanır.
 
 ---
 
@@ -782,7 +825,8 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 | FR-22 | Web'de arşiv içe aktarma | P2 | ⏳ |
 | FR-23 | Gelişmiş fotoğraf karşılaştırma | P2 | ⏳ |
 | FR-24 | Gelişmiş rapor şablonları | P2 | ⏳ |
-| FR-25 | QR/Wi-Fi ile yerel aktarım | P3 | ⏳ |
+| FR-25 | QR ile yerel aktarım | P3 | ✅ |
+| FR-25b | Wi-Fi/LAN ile yerel aktarım | P3 | ⏳ |
 | FR-26 | AES parola korumalı yedek | P3 | ⏳ |
 | FR-27 | Otomatik bulut yedekleme | P3 | ⏳ |
 | FR-28 | İsteğe bağlı senkronizasyon / çoklu cihaz | P3 | ⏳ |
@@ -884,7 +928,7 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 | **2 — Bilgisayara aktarım** | PDF/CSV/XLSX, fotoğraf ZIP, `.izleer`, geri yükleme, ilerleme, SHA-256 | ✅ Tamam |
 | **3 — Ödeme ve yetkilendirme** | Google Play Billing, StoreKit, Fastify doğrulama, abonelik tabloları, geri yükleme | 🟡 Sunucu ✅ · hesap/önbellek ✅ · mağaza SDK'sı ⏳ |
 | **4 — Web entegrasyonu** | Arşiv içe aktarma, web raporları, gelişmiş karşılaştırma | 🟡 Salt okunur `.izleer` görüntüleyici ✅ · düzenleme/rapor dışa aktarma ⏳ |
-| **5 — İleri özellikler** | QR/Wi-Fi, otomatik bulut yedeği, isteğe bağlı senkronizasyon, çoklu cihaz | ⏳ Planlı |
+| **5 — İleri özellikler** | QR ile aktarım ✅ · Wi-Fi/LAN, otomatik bulut yedeği, isteğe bağlı senkronizasyon, çoklu cihaz ⏳ | 🟡 QR ✅ · diğerleri planlı |
 
 **İlk sürüm kapsamı (bu teslim):** Aşama 1 + 2. Aşama 3 için sunucu tarafı
 tamamlandı: veritabanı tabloları, Google/Apple doğrulama kütüphanesi, uçlar,
@@ -900,7 +944,12 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
 
 - **Parola korumalı yedek yok.** JSZip şifreleme sunmaz; sahte bir parola alanı
   gösterilmez. AES desteği Aşama 5'tedir.
-- **QR/Wi-Fi aktarımı yok.** Yalnızca işletim sistemi paylaşım ekranı vardır.
+- **QR aktarımı fotoğraf taşımaz.** Kare kapasitesi nedeniyle yalnızca metin
+  verileri aktarılır; fotoğraflar, medya satırları ve kapak görselleri kapsam
+  dışıdır. En fazla 240 kare ve 4 MB açılmış JSON sınırı vardır. Büyük arşivler
+  için `.izleer` yedeği kullanılmalıdır.
+- **Wi-Fi/LAN aktarımı yok.** Native HTTP/statik sunucu modülü ve development
+  build gerektirdiği için ertelendi; QR çevrimdışı ihtiyacın ilk dilimini karşılar.
 - **Otomatik kaldığı yerden devam yok.** İş yeniden başlatılabilir; yarım dosya
   güvenli biçimde atılır.
 - **IAP istemcisi yok.** Sunucu doğrulaması hazır ancak mobil uygulamada mağaza
@@ -953,7 +1002,11 @@ npm.cmd run android
 ### Teslim doğrulaması
 
 - [x] `tsc --noEmit` temiz.
-- [x] Vitest birim testleri geçiyor (78 test).
+- [x] Vitest birim testleri geçiyor (103 test, 10 dosya).
+- [x] QR kodek testleri: base64, FNV-1a, kare bölme/toplama, sırasız ve yinelenen
+      kare, yeni aktarımda sıfırlama, bozuk veri/bütünlük hatası, kapasite ve
+      şema doğrulama (15 test).
+- [x] QR gönder/al ekranları eklendi; Android `expo export` paketi üretiliyor.
 - [x] Mobil varlık detayına ölçüm gelişim grafiği eklendi; birim gruplama,
       sıralama ve değişim hesabı birim testleriyle doğrulandı, Android paketi
       üretiliyor.
@@ -1002,8 +1055,8 @@ npm.cmd run android
 1. **Aşama 3 (kalan):** `expo-iap` / StoreKit istemcisi, development build,
    mağaza ürünlerinin tanımlanması ve gerçek cihazda satın alma/geri yükleme
    testleri. Ardından Premium özellik kapıları.
-2. **Aşama 5:** QR/Wi-Fi aktarımı, AES parola koruması, arka plan işleri,
-   isteğe bağlı bulut yedekleme.
+2. **Aşama 5:** Wi-Fi/LAN aktarımı (native HTTP sunucusu + development build),
+   AES parola koruması, arka plan işleri, isteğe bağlı bulut yedekleme.
 3. Supabase Auth değerlendirmesi; oturum jetonu güvenli depoya taşındı
    (`expo-secure-store`), web için SQLite geri dönüşü korunuyor.
 4. Kullanıcı geri bildirimiyle yeniden oluşturulan tabloları ve öncelikleri

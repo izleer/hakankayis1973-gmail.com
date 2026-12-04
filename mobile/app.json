@@ -49,6 +49,14 @@
       ],
       "expo-secure-store",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "izleer, QR ile aktarım sırasında veri karelerini okumak için kamerayı kullanır. Görüntü cihazdan dışarı gönderilmez.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "izleer, bir varlığın konumunu GPS ile kaydetmek için konumunuza erişir. Konum yalnızca cihazınızda saklanır."
