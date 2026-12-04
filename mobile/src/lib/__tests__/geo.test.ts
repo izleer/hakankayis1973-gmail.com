@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCoordinates } from '../geo';
+import { formatCoordinates, mapLink, parseCoordinates } from '../geo';
 
 describe('formatCoordinates', () => {
   it('koordinatı beş ondalıkla biçimlendirir', () => {
@@ -30,5 +30,61 @@ describe('formatCoordinates', () => {
     expect(formatCoordinates({ latitude: Number.NaN, longitude: 28 })).toBe('');
     expect(formatCoordinates({ latitude: 91, longitude: 28 })).toBe('');
     expect(formatCoordinates({ latitude: 41, longitude: -181 })).toBe('');
+  });
+});
+
+describe('parseCoordinates', () => {
+  it('GPS ile yazılan koordinatı okur', () => {
+    expect(parseCoordinates('41.00824, 28.97836')).toEqual({
+      latitude: 41.00824,
+      longitude: 28.97836,
+    });
+  });
+
+  it('noktalı virgül, boşluk ve parantez ayırıcılarını kabul eder', () => {
+    expect(parseCoordinates('41.00824;28.97836')).toEqual({
+      latitude: 41.00824,
+      longitude: 28.97836,
+    });
+    expect(parseCoordinates('  41.00824   28.97836  ')).toEqual({
+      latitude: 41.00824,
+      longitude: 28.97836,
+    });
+    expect(parseCoordinates('(41.00824, 28.97836)')).toEqual({
+      latitude: 41.00824,
+      longitude: 28.97836,
+    });
+  });
+
+  it('negatif ve artı işaretli koordinatları okur', () => {
+    expect(parseCoordinates('-33.8688, 151.2093')).toEqual({
+      latitude: -33.8688,
+      longitude: 151.2093,
+    });
+    expect(parseCoordinates('+41.00824, +28.97836')).toEqual({
+      latitude: 41.00824,
+      longitude: 28.97836,
+    });
+  });
+
+  it('adres metinlerini ve geçersiz aralıkları reddeder', () => {
+    expect(parseCoordinates('Balkon, İzmir')).toBeNull();
+    expect(parseCoordinates('41.00824')).toBeNull();
+    expect(parseCoordinates('91, 28')).toBeNull();
+    expect(parseCoordinates('41, -181')).toBeNull();
+    expect(parseCoordinates('')).toBeNull();
+    expect(parseCoordinates(null)).toBeNull();
+  });
+});
+
+describe('mapLink', () => {
+  it('koordinatı Google Haritalar bağlantısına çevirir', () => {
+    expect(mapLink({ latitude: 41.00824, longitude: 28.97836 })).toBe(
+      'https://www.google.com/maps/search/?api=1&query=41.00824%2C28.97836',
+    );
+  });
+
+  it('geçersiz koordinat için boş metin döndürür', () => {
+    expect(mapLink({ latitude: 100, longitude: 28 })).toBe('');
   });
 });

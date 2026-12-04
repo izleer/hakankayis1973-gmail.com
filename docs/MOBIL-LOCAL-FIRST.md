@@ -69,7 +69,8 @@ Mobil uygulama ana üründür; cihazdaki SQLite veritabanı tek doğruluk kayna�
 | PDF HTML | `src/lib/reporthtml.ts` | Yazdırmaya hazır rapor HTML/CSS |
 | Ölçüm serisi | `src/lib/measurements.ts` | Birim gruplama, sıralama, min/max ve değişim |
 | Ölçüm grafiği | `components/measurement-chart.tsx` | View tabanlı çubuk grafik, yatay kaydırma |
-| Konum | `components/location-field.tsx`, `src/lib/geo.ts` | GPS izni, çevrimdışı koordinat biçimlendirme, elle giriş |
+| Konum | `components/location-field.tsx`, `src/lib/geo.ts` | GPS izni, çevrimdışı koordinat biçimlendirme/okuma, elle giriş |
+| Harita bağlantısı | `src/services/map.ts` | Koordinatı haritada açar; harita karoları için internet gerekir |
 
 ---
 
@@ -168,6 +169,13 @@ bağlantısı gerektirmez; uçak modunda da koordinat alınabilir. Adres çözü
 (ters geocode) yapılmadığı için çevrimdışıyken yalnızca koordinat kaydedilir;
 kullanıcı metni elle düzenleyebilir. Konum izni reddedilirse elle giriş korunur,
 konum servisleri kapalıysa uyarı gösterilir ve 20 saniyelik zaman aşımı uygulanır.
+
+Konum metni koordinat olarak okunabiliyorsa (`41.00824, 28.97836`) konum alanında
+ve varlık detayında “Haritada aç” düğmesi görünür. Bağlantı Google Haritalar'ın
+evrensel https adresini kullanır; harita uygulaması yoksa tarayıcıda açılır.
+Harita karoları cihazda saklanmadığı için bu düğme internet gerektirir; bağlantı
+kurulamazsa koordinatlar değişmeden kalır. Adres metinleri harita bağlantısına
+dönüştürülmez, yalnızca koordinatlar açılır.
 
 ### 4.4. `entries`
 
@@ -813,7 +821,7 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 - `csv`: kaçış, ayırıcı, satır sonu.
 - `xlsx`: geçerli OOXML, paylaşılan dize/numara hücreleri.
 - `reporthtml`: HTML kaçışı, fotoğraf yerleşimi, rapor başlıkları.
-- `geo`: GPS koordinatı biçimlendirme, geçersiz değerler, ondalık sınırları.
+- `geo`: koordinat biçimlendirme/okuma, geçersiz değerler, ondalık sınırları, harita bağlantısı.
 
 ### 10.2. Yedekleme ve aktarım (manuel)
 
@@ -857,6 +865,8 @@ PDF'in gereksinim tablosu boş geldiği için bu tablo anlatıdan yeniden üreti
 
 - [ ] Uçak modunda varlık/kayıt/fotoğraf/rapor çalışıyor.
 - [ ] Uçak modunda GPS ile konum alınabiliyor; izin reddinde elle giriş çalışıyor.
+- [ ] Koordinatlı varlıkta “Haritada aç” doğru noktayı gösteriyor; çevrimdışıyken
+      uyarı veriyor ve koordinat korunuyor.
 - [ ] Uygulama yeniden başlatıldığında veriler kalıcı.
 - [ ] Büyük fotoğraflarda bellek taşması yok.
 - [ ] Paylaşım ekranı PDF, CSV, XLSX, ZIP ve `.izleer` için açılıyor.
@@ -914,6 +924,9 @@ Mağaza SDK'sı ve satın alma ekranı henüz yoktur; bu nedenle uygulama hiçbi
 - **GPS yalnızca ön planda ve koordinat olarak.** Konum alıcısı veri bağlantısı
   gerektirmez; ancak ters geocode (adres) çevrimdışı yapılmaz ve arka plan konum
   takibi yoktur. Kapalı alanda ilk GPS düzeltmesi gecikebilir.
+- **Harita bağlantısı çevrimdışı çalışmaz.** “Haritada aç” koordinatı harita
+  uygulamasına/tarayıcıya devreder; harita karoları indirilmediği için internet
+  gerekir. Koordinatın kendisi cihazda saklı kalır, veri kaybı olmaz.
 
 ---
 

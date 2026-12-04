@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { Button, Field } from '@/components/ui';
-import { formatCoordinates } from '@/src/lib/geo';
+import { formatCoordinates, parseCoordinates } from '@/src/lib/geo';
+import { openMapLink } from '@/src/services/map';
 
 const LOCATION_TIMEOUT_MS = 20_000;
 
@@ -42,6 +43,7 @@ export function LocationField({
 }) {
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const point = parseCoordinates(value);
 
   const capture = async () => {
     if (locating) return;
@@ -99,6 +101,14 @@ export function LocationField({
           loading={locating}
           disabled={locating}
         />
+        {point ? (
+          <Button
+            label="Haritada aç"
+            size="sm"
+            variant="ghost"
+            onPress={() => openMapLink(point)}
+          />
+        ) : null}
         {value ? (
           <Button label="Temizle" size="sm" variant="ghost" onPress={() => onChangeText('')} />
         ) : null}
@@ -109,5 +119,5 @@ export function LocationField({
 
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
 });

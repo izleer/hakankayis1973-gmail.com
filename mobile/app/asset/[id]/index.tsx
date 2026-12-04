@@ -20,8 +20,10 @@ import { MeasurementChart } from '@/components/measurement-chart';
 import { getAsset, listAssetMedia, listEntries, setAssetStatus, softDeleteAsset } from '@/src/db/repo';
 import { makeCover, removeMedia } from '@/src/services/media';
 import { formatBytes, formatDate, formatNumber } from '@/src/lib/format';
+import { parseCoordinates } from '@/src/lib/geo';
 import { measurementSeries } from '@/src/lib/measurements';
 import { mediaUri } from '@/src/lib/paths';
+import { openMapLink } from '@/src/services/map';
 import { useAsyncData } from '@/src/hooks/useAsyncData';
 import { theme } from '@/src/theme';
 import type { Asset, MediaItem, TimelineEntry } from '@/src/types';
@@ -99,6 +101,7 @@ export default function AssetDetailScreen() {
   };
 
   const asset = data?.asset;
+  const locationPoint = parseCoordinates(asset?.location);
   const media = data?.media ?? [];
   const entries = data?.entries ?? [];
   const measurements = entries.filter((entry) => entry.type === 'measurement').length;
@@ -146,6 +149,17 @@ export default function AssetDetailScreen() {
                   .filter(Boolean)
                   .join(' · ') || 'Konum ve edinme tarihi eklenmedi'}
               </Text>
+              {locationPoint ? (
+                <View style={styles.locationRow}>
+                  <Button
+                    label="Haritada aç"
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => openMapLink(locationPoint)}
+                  />
+                  <Text style={styles.mapHint}>Harita görüntüsü için internet gerekir.</Text>
+                </View>
+              ) : null}
               {asset.description ? <Text style={styles.description}>{asset.description}</Text> : null}
             </View>
 
@@ -281,6 +295,8 @@ const styles = StyleSheet.create({
   badgeRow: { flexDirection: 'row', gap: 6 },
   name: { fontFamily: 'serif', fontSize: 28, lineHeight: 32, color: theme.colors.ink, fontWeight: '600' },
   meta: { fontSize: 12, color: theme.colors.muted },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  mapHint: { fontSize: 10, color: theme.colors.muted },
   description: { fontSize: 13, color: theme.colors.inkSoft, lineHeight: 19, marginTop: 4 },
   statsRow: { flexDirection: 'row', gap: theme.space.sm },
   actions: { flexDirection: 'row', gap: theme.space.sm, flexWrap: 'wrap' },
